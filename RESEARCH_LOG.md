@@ -1,159 +1,179 @@
-# Final Year Project — Passenger Onboarding Prediction using STGNN
+# Final Year Project — Research Log & Decision Tracker
+## Passenger Onboarding Prediction for Fleet Minimization Using STGNN
 
-> **Domain**: Public Transit Fleet Minimization
-> **Project Scope**: **Passenger Onboarding (Boarding Demand) Prediction** using real South Korean transit data (**Seoul Metro Lines 1–8**) and **Spatio-Temporal Graph Neural Networks (STGNNs)**.
-> **Boundary Note**: Separate from the earlier `SIH-2026` project (which used a synthetic dataset and included cross-route optimization). `SIH-2026` is completely frozen and untouched.
+> **Author / Researcher**: **Pranay De** *(Git handle: `Alhaitham`)*
+> **Workspace**: `d:\MY PROJECTS\FINAL YEAR PROJECT WORK`
+> **Last Updated**: `2026-12-05`
+> **Project Scope**: **Passenger Onboarding (Boarding Demand) Prediction** on real South Korean transit data (**Seoul Metro Lines 1–8**) using **Spatio-Temporal Graph Neural Networks (STGNNs)**.
+> **Strict Boundary**: Completely separate from `SIH-2026` (`d:\MY PROJECTS\SIH-2026`, synthetic dataset + cross-route optimization), which is strictly frozen and untouched.
 
 ---
 
 ## 1. Research Objective
 
-Accurate station- and line-level passenger onboarding forecasts are the core input for **fleet minimization** (allocating just enough trains/vehicles per line and hour to serve peak demand without overcrowding or wasted capacity).
+Accurate station- and line-level passenger onboarding forecasts are the core input for **public transit fleet minimization** — enabling operators to allocate just enough trains per line and hour to serve rush-hour demand without overcrowding or wasted capacity.
 
-Because subway passenger demand exhibits both **strong spatial coupling** (adjacent stations along lines, multi-line transfer hubs, and city-wide origin–destination commuter corridors) and **multi-scale temporal periodicity** (recent surges, daily rush hours, weekly patterns, and national holidays), this research investigates **Spatio-Temporal Graph Neural Networks (STGNNs)** on real Seoul Metro ridership records.
-
----
-
-## 2. Dataset Research & Feasibility Findings
-
-### Source Overview
-- **Source**: Seoul Metro daily station-level hourly boarding & alighting records (Lines 1–8).
-- **Full Archive Availability**: ~14+ years of historical data available starting from **2008** (currently `2021` and `2025` have been downloaded and translated as sample files for feasibility validation).
-- **Verified Translated Sample Files**:
-  - `Datasets/Translated Korean Dataset/Seoul_Metro_2021_Daily_Station_Hourly_Boarding_Alighting_Lines_1_8.csv` (`204,374` rows × `26` cols)
-  - `Datasets/Translated Korean Dataset/Seoul_Metro_Station_Daily_Hourly_Boarding_Alighting_20251231.csv` (`199,290` rows × `26` cols)
-
-### Feasibility Audit Summary (Verdict: **Highly Feasible for STGNN**)
-
-| Property | 2021 Sample | 2025 Sample | STGNN Implication |
-| :--- | :--- | :--- | :--- |
-| **Date Range** | `2021-01-01` – `2021-12-31` (365 days) | `2025-01-01` – `2025-12-31` (365 days) | Full annual seasonal cycles |
-| **Spatial Nodes (`Station No`)** | `284` station-line nodes (`249` names) | `273` station-line nodes (`242` names) | Ideal STGNN benchmark scale (comparable to METR-LA 207 / PeMS-BAY 325) |
-| **Transfer Hubs** | Multi-line stations across Lines 1–8 | `32` shared stations across 2–3 lines | Connects Lines 1–8 into a single network graph |
-| **Temporal Granularity** | `19` hourly operating slots/day (`6,935` steps) | `20` hourly operating slots/day (`7,300` steps) | Dense operating-day time series (`Before 06:00` → `After 24:00`) |
-| **Completeness** | `277/284` stations have all 365 days | **`273/273` stations have 365/365 days (100%)** | Zero missing days/nulls in 2025 |
-| **Zero Rate (Boarding)** | `0.22%` | `0.85%` | Clean, non-sparse regression target (no severe zero-inflation) |
-| **Avg Daily Boarding / Node** | `12,638` | `16,263` (**+28.7% post-COVID shift**) | Strong regime shift between COVID (2021) and post-COVID (2025) |
-| **Auxiliary Flow Data** | Includes `Alighting` counts | Includes `Alighting` counts | Valuable auxiliary input channel for predicting `Boarding` |
-| **Coordinates (`lat`/`lon`)** | Not included in CSV | Not included in CSV | Not a blocker — rail topology + transfers + adaptive graphs work directly |
-
-### Critical Data Findings & Pitfalls Identified
-1. **Multi-Year Archive Selection (2008–2025)**:
-   - Blindly pooling all 14+ years is risky due to **physical graph drift** (newly opened stations/extensions, operator transfers such as Line 7 `2753–2761`, competing lines like Line 9 / GTX-A), **COVID-19 regime shift (2020–2022)**, and **schema drift** (e.g., `19` vs `20` hourly columns, `Date` vs `Transport Date`, `Line` int vs string).
-   - **Recommended window**: **3–4 consecutive recent post-COVID years** (e.g., `2022–2025` or `2023–2025`, giving ~22k–29k continuous hourly steps with stable stations and stationary demand). Earlier pre-COVID years (e.g., `2017–2019`) can optionally serve as a separate regime-shift study rather than being mixed into training.
-2. **Always Key Nodes by `Station No`, Not `Station Name`**:
-   - Stations are renamed mid-year (e.g., in 2025: `409` `Danggogae` → `Buramsan`; `428`/`2629` `Samgakji` → `Samgakji (War Memorial of Korea)`). Keying by `Station No` preserves exact 100% continuity.
-3. **Real Seoul Metro Topology Quirks (Verified Against Station Codes)**:
-   - Physical adjacency must NOT naively wire `station_no ± 1` everywhere — verified exact exceptions:
-     - **Line 1**: `159 Dongmyo` sits physically **between `155 Dongdaemun` and `156 Sinseol-dong`** (not after `158 Cheongnyangni`).
-     - **Line 2**: Circular loop (`201 City Hall` ↔ `243 Chungjeongno`) + **Seongsu Branch** (`211 Seongsu` ↔ `244` ↔ `245` ↔ `250 Yongdu` ↔ `246 Sinseol-dong`) + **Sinjeong Branch** (`234 Sindorim` ↔ `247` ↔ `248` ↔ `249 Sinjeongnegeori` ↔ Line 5 `2519 Kkachisan`).
-     - **Line 3**: Numbering gap at `321 Chungmuro` (2021 only; connects via Line 4 `423 Chungmuro`).
-     - **Line 5**: Forks at `2549 Gangdong` into **Hanam branch** (`2550–2554` → `2562–2566`) and **Macheon branch** (`2555–2561`).
-     - **Line 6**: Eungam loop (`2611–2616`, with gap `2615 Yeonsinnae` in 2025) joining main trunk at `2611 Eungam` → `2617 Saejeol`..`2648 Bonghwasan`.
-     - **Line 8**: `2828 Namwirye` sits physically **between `2821 Bokjeong` and `2822 Sanseong`** (not after `2827 Moran`).
-   - **Hidden Transfer Match**: `432 Chongshin Univ. (Isu)` (Line 4) and `2738 Isu` (Line 7) are the **same physical transfer hub** despite different names (bringing 2025 inter-line transfers to `31` exact-name + `1` Isu alias + `1` Kkachisan branch junction = `33` transfer links).
-4. **Overnight Operating Gap**:
-   - Data covers 20 operating-hour slots (`Before 06:00` through `After 24:00`), not 24 uniform hours; models should explicitly encode the slot index (`0..19`) so the overnight shutdown boundary is clear.
+Because subway boarding demand exhibits both **strong spatial coupling** (consecutive stops along rail lines, multi-line transfer hubs, and city-wide origin–destination commuter corridors) and **multi-scale temporal periodicity** (immediate surges, daily rush-hour peaks, weekday vs. weekend cycles, and national holidays), this research systematically builds and benchmarks **Spatio-Temporal Graph Neural Networks (STGNNs)** and **weighted/hybrid graph formulations** on 15 years of real Seoul Metro ridership data.
 
 ---
 
-## 3. STGNN Literature & Architecture Research
+## 2. Locked Research Decisions (Accepted — Ready for Final Documentation)
 
-### Turning Tabular Transit Data into Graph Inputs
-- **Feature Tensor `X` of shape `(T, N, F)`**: `T` time slots, `N` graph nodes, `F` node features (historical boarding, historical alighting, cyclical time-of-day, day-of-week, weekend/Korean holiday flags).
-- **Adjacency Matrix `A` of shape `(N, N)`** — four construction paradigms:
-  1. **Route / Rail Connectivity**: Edges between physically consecutive stations on each line.
-  2. **Geographic Distance (if coordinates added)**: Haversine distance with thresholded Gaussian kernel:
-     $$A_{ij} = \exp\left(-\frac{\text{dist}(i, j)^2}{\sigma^2}\right) \quad \text{if } \text{dist}(i, j) \le \tau$$
-  3. **Functional / Correlation / OD Graph**: Edges weighted by historical OD transfers or training-set demand correlation between stations with matching commuter profiles.
-  4. **Self-Adaptive / Learned Graph**: Learned end-to-end via trainable node embeddings `E1`, `E2`:
-     $$A_{\text{adp}} = \text{Softmax}\big(\text{ReLU}(E_1 E_2^T)\big)$$
+| ID | Decision Area | Final Accepted Decision | Evidence-Backed Justification |
+| :---: | :--- | :--- | :--- |
+| **D1** | **Historical Start Year** | **Exclude `2008–2010`** | `2515 Magok` opened mid-2008 (`195/366` days), and Line 3's `340 Garak Market`, `341 Nat'l Police Hospital`, and `342 Ogeum` opened Feb 2010. Excluding `2008–2010` prevents severing Line 3↔5 (`Ogeum`) and Line 3↔8 (`Garak Market`) transfer hubs, avoids punching a hole in Line 5 (`Magok`), and avoids pre-Line-9 (2009) city drift. |
+| **D2** | **Spatial Graph Nodes (`N`)** | **`266` Core Persistent `(Station No, Line)` Nodes** (`233` unique station names) | **100.0% complete** for both `Boarding` and `Alighting` on every single day from `2011` through `2025` (after fixing 1 blank `Station No` row on `2022-08-31 Gwangmyeongsageori → 2750`). Keeps line-specific predictions at transfer hubs for line-level fleet dispatch. Every static adjacency matrix is **`266 × 266`**. |
+| **D3** | **COVID-19 Handling** | **Keep COVID years in training + add `is_covid_restriction` flag + apply lower training loss weight** *(e.g., `0.3–0.5` vs. `1.0`)* | Keeps a gap-free continuous timeline; exposes the model to lower ridership regimes (`~12.6k–14.2k`) so post-COVID `2024–2025` (`~16.1k`) sits inside the learned range rather than extrapolating below pre-COVID (`~17.6k`); prevents lockdown anomalies from overpowering normal years; Jan–May 2022 curfew `After 24:00` NaNs filled as `0`. |
+| **D4** | **Chronological Split** | **Train: `2011–2022`** *(12 yrs, `80.0%`)*<br>**Validation: `2023`** *(1 full clean post-COVID year, `6.7%`)*<br>**Test: `2024–2025`** *(2 full untouched post-COVID years, `13.3%`)* | Zero temporal leakage; `5,479` total continuous days (`104,101` uniform 19-slot hourly steps across `266` stations); Training sees pre-COVID (`~17.6k`) + COVID (`~12.6k`) + recovery (`14.2k`); Validation (`2023`, `15,528/day`) is clean post-COVID normal with zero midnight curfew NaNs, aligning early stopping & hyperparameter tuning closely with Test (`2024–2025`, `16,010–16,263/day`). |
+| **D5** | **Temporal Slot Schema** | **Canonical 19 Uniform Hourly Operating Slots / Day** (`Before 06:00` .. `22:00-23:00`, `After 23:00`) | Unifies `2021`'s 19-slot schema with `2011–2020` & `2022–2025`'s 20-slot schemas by summing `23:00-24:00 + After 24:00 → After 23:00` (and treating `05:00-06:00` as `Before 06:00` and `00:00-01:00` as `After 24:00`). |
+| **D6** | **Auxiliary Input Channel** | **Feed historical `[Boarding, Alighting]` → predict future `[Boarding]`** | Captures the boomerang/accumulation effect (morning arrivals at `Gangnam`/`Yeouido` or concert arrivals at `Sports Complex` predict evening boardings hours later), 2–4h retail return waves, station land-use evolution, and transfer-hub spillover — strictly using past `Alighting` up to time `t` only. |
+| **D7** | **Graph & Hybrid Benchmark Scope** | **Evaluate ALL Adjacency Approaches (Unweighted, Weighted, Data-Driven, Adaptive, and All Hybrids)** | Systematic ablation from Non-Graph Baselines → Static Physical (`A_bin`, `A_type`, `A_dist`) → Behavioral Twin (`A_sim_train`) → Learned Adaptive (`A_adp`) → Multi-Graph Hybrids (`Hybrid 1–5`) on identical data splits and metrics. |
+| **D8** | **Graph Storage Architecture** | **External raw `.npy` files (`processed/graphs/`) for 7 static matrices + Internal PyTorch `nn.Parameter` / live layers for `A_adp` & `A_dyn(t)`** | Static matrices (`< 2 MB` total) saved raw/unnormalized alongside sacred `station_index.json` so each STGNN applies its own required normalization at load time via `register_buffer`. Learned/dynamic graphs live inside `nn.Module` and save with `model_best.pt`. |
+| **D9** | **Forecasting Horizon** | **Direct 1-Day Multi-Step Forecasting (`H = 19` future hourly slots)** | Single forward pass outputs `(266 stations × 19 future hours)` directly from real observed past `[Boarding, Alighting]`. Powers interactive prototype selection of **any time slot within the next 1 day** (`+1h` to `+19h` or full day) with zero autoregressive error snowballing, zero missing-future-`Alighting` issue, and multi-horizon thesis reporting (`1h`, `3h`, `6h`, `12h`, `19h`) from one trained model. |
+
+---
+
+## 3. Rejected / Alternative Approaches & Rationale (For Final Report Justification)
+
+Documenting **what was rejected and why** provides rigorous methodological justification for the final report and viva defense:
+
+| ID | Rejected Option | Why It Was Rejected |
+| :---: | :--- | :--- |
+| **R1** | **Using All 18 Years (`2008–2025`)** | Drops **4 real stations** (`340 Garak Market`, `341 Nat'l Police Hospital`, `342 Ogeum` opened Feb 2010; `2515 Magok` partial in 2008), severing real Line 3↔8 and Line 3↔5 transfer hubs and punching a hole in Line 5. Also introduces 18-year-old pre-Line-9/pre-Shinbundang city drift into `A_sim` & `A_adp` and slows down ~10 benchmark runs by ~30–40% for negligible gain over 11–12 training years. |
+| **R2** | **Training Only on 1 Year (`2025`) or 4 Post-COVID Years (`2022–2025`)** | `2025` alone provides only one seasonal cycle (~7,300 steps); `2022–2025` leaves minimal clean training data once `2024–2025` are reserved for testing (`2022` also has Jan–May COVID curfews). Multi-year `2011/2012–2022` provides 11–12 complete holiday/seasonal cycles. |
+| **R3** | **Keeping All `273` (2025) or Union `285` Stations via Zero-Padding / Masking** | `7` stations opened in `2020–2024` (Line 5 Hanam `2562–2566`, `2828 Namwirye`, `2810 Amsa History Park`) and `9` Line 7 stations (`2753–2761`) exited Seoul Metro's dataset ~2022. A station opening in `2024` (`2810`) has **zero training history**, breaking node embeddings (`A_adp`, `AGCRN`) and correlation matrices (`A_sim`). |
+| **R4** | **Placing `2021` or `2022` in the Validation Split (`Val = 2021–2022` or `2022–2023`)** | `2021` suffered `-28.3%` peak lockdown distortion and `2022` suffered `-19.2%` rapid recovery + 5 months of post-midnight train curfews (`82,346` NaNs in `After 24:00`). Validating on abnormal curfew/recovery data misleads early stopping and hyperparameter tuning for normal `2024–2025` testing. |
+| **R5** | **Completely Deleting `2020–2021` From Training (as Primary Method)** | Breaks temporal continuity and leaves the model seeing only pre-COVID levels (`17.4k–18.0k/day`), risking systematic over-prediction on `2024–2025` (`~16.1k/day`). *(Retained only as an optional secondary thesis ablation to quantify the benefit of D3.)* |
+| **R6** | **Merging Transfer Hubs Into `233` Physical Station Nodes** | Downstream fleet minimization requires **line-specific boarding forecasts** (e.g., separate Line 2, Line 4, and Line 5 demand at DDP). Keeping `266` `(Station No, Line)` nodes preserves per-line dispatch granularity while transfer edges share congestion across lines. |
+| **R7** | **Naive `Station No ± 1` Physical Graph Construction** | Verified audit + Overpass map proved sequential numbering breaks at `159 Dongmyo` (between `155` & `156`), `250 Yongdu` (between `245` & `246`), Line 2 circular loop + Seongsu/Sinjeong branches, Line 5 Gangdong fork, Line 6 Eungam loop, Line 3 `321` gap, and hidden transfer alias `432 Chongshin Univ. (Isu) ↔ 2738 Isu`. |
+| **R8** | **Keying Graph Nodes by `Station Name`** | Stations underwent multiple official renames across `2008–2025` (e.g., `Danggogae → Buramsan`, `Sincheon → Jamsilsaenae`, `Dongdaemun Stadium → DDP`, `Ttukseom Park → Jayang`, `Samgakji → Samgakji (War Memorial of Korea)`). Keying strictly by `Station No` guarantees 100% continuity. |
+| **R9** | **Using Future `Alighting(t+1)` as Input Feature** | Strictly invalid due to temporal data leakage; at forecast time `t`, future alighting at `t+1` is unknown. Only historical `Alighting(≤ t)` is permitted. |
+| **R10** | **Dense Unsparsified Similarity Matrix / Pre-Normalized `.npy` Files** | Almost all subway stations share 8 AM / midnight cycles (`r ≈ 0.6–0.7`), so unsparsified `A_sim` causes severe over-smoothing (must keep top-`k = 5–10` twins on training years only). Pre-normalizing `.npy` files locks them to one architecture; saving raw matrices lets STGCN (symmetric) and Graph WaveNet (bidirectional row-norm) normalize cleanly at load time. |
+| **R11** | **Reusing `SIH-2026` Synthetic Data or Cross-Route Optimization** | Out of scope for this Final Year Project (`SIH-2026` is frozen and read-only). |
+| **R12** | **Recursive `1h` Model Looped 19× for 1-Day Prototype Forecasts** | Feeding predicted `1h` outputs back in 19 times causes compounding error drift AND breaks because auxiliary `Alighting` counts for future intermediate hours (`t+1..t+18`) are unavailable unless also predicted. Replaced by direct `H = 19` multi-step output (`D9`). |
+
+---
+
+## 4. Dataset Audit & Verified Evidence (`2008–2025` Seoul Metro Archive)
+
+### Verified Files & Locations
+- **Translated Ridership CSVs** (`Datasets/Translated Korean Dataset/`): **18 continuous annual UTF-8 CSVs (`2008–2025`)**, `6,575` total days, `~3.59M` rows, `0` remaining Korean / non-ASCII characters (translated by Translation Chat; skipped 3 redundant partial `2023/2024` overlap files).
+- **Spatial Coordinate GeoJSON**: `Datasets/GeoJSON/seoul_metro_stations_266.geojson` (`922 KB`, **`614` Point features**: `283` per-line `stop_position` nodes carrying `@relations` line refs + `331` `railway=station` nodes; `307` with official `ref`, `517` with `name:en`; verified `265/266` rough English match, ~100% with Korean/`ref` match).
+
+### Annual Ridership & COVID-19 Regime Curve (Verified Across All 18 Years)
+
+| Year | Days | Stations (`100%` Full) | Avg Daily Boarding / Stn | Change vs. 2019 | Total Annual Boarding | Regime |
+| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `2008` | 366 | `263` (`262`) | `17,428.4` | `-1.1%` | `1,674,646,825` | Excluded *(Magok partial; L3 ext. absent)* |
+| `2009` | 365 | `263` (`263`) | `17,467.7` | `-0.9%` | `1,676,809,918` | Excluded *(L3 Ogeum ext. absent)* |
+| `2010` | 365 | `266` (`263`) | `17,526.2` | `-0.5%` | `1,700,756,048` | Excluded *(L3 ext. opened Feb 2010)* |
+| `2011` | 365 | `266` (`266`) | `17,850.1` | `+1.3%` | `1,733,062,112` | **Train — Pre-COVID Plateau** |
+| `2012` | 366 | `275` (`266`) | `17,819.5` | `+1.1%` | `1,745,469,526` | **Train — Pre-COVID Plateau** |
+| `2013` | 365 | `275` (`275`) | `17,693.3` | `+0.4%` | `1,775,961,898` | **Train — Pre-COVID Plateau** |
+| `2014` | 365 | `275` (`275`) | `17,962.3` | `+1.9%` | `1,802,963,462` | **Train — Pre-COVID Plateau** |
+| `2015` | 365 | `275` (`275`) | `17,645.1` | `+0.1%` | `1,771,124,839` | **Train — Pre-COVID Plateau** |
+| `2016` | 366 | `275` (`275`) | `17,559.1` | `-0.3%` | `1,767,327,445` | **Train — Pre-COVID Plateau** |
+| `2017` | 365 | `275` (`275`) | `17,378.3` | `-1.4%` | `1,744,350,934` | **Train — Pre-COVID Plateau** |
+| `2018` | 365 | `275` (`275`) | `17,450.2` | `-1.0%` | `1,751,566,339` | **Train — Pre-COVID Plateau** |
+| `2019` | 365 | `277` (`275`) | `17,619.7` | `+0.0%` | `1,769,057,411` | **Train — Pre-COVID Baseline** |
+| `2020` | 366 | `280` (`275`) | `12,676.3` | **`-28.1%`** | `1,282,084,664` | **Train — COVID Flagged (Lower Weight)** |
+| `2021` | 365 | `284` (`277`) | `12,638.4` | **`-28.3%`** | `1,291,481,383` | **Train — COVID Flagged (Lower Weight)** |
+| `2022` | 365 | `279` (`272`) | `14,232.8` | **`-19.2%`** | `1,416,734,071` | **Train — COVID Recovery (`Jan–May` curfew flagged)** |
+| `2023` | 365 | `282` (`272`) | `15,528.1` | `-11.9%` | `1,547,141,920` | **Validation — Clean Post-COVID Normal** |
+| `2024` | 366 | `273` (`272`) | `16,009.7` | `-9.1%` | `1,596,247,904` | **Test — Post-COVID Steady State** |
+| `2025` | 365 | `273` (`273`) | `16,262.5` | `-7.7%` | `1,620,478,867` | **Test — Post-COVID Steady State** |
+
+### Per-Line Breakdown of Locked `266` Core Stations (`233` Unique Physical Names)
+- **Line 1**: `10` (`150–159`)
+- **Line 2**: `50` (`201–250`: Main circular loop `201–243` + Seongsu branch `244–246, 250` + Sinjeong branch `247–249`)
+- **Line 3**: `33` (`309–342`, excluding `321` gap)
+- **Line 4**: `26` (`409–434`)
+- **Line 5**: `51` (`2511–2561`: Main trunk + Sangil-dong + Macheon branch; excludes 2020–2021 Hanam `2562–2566`)
+- **Line 6**: `37` (`2611–2648`: Eungam loop + main line; excludes `2615` gap & `2649 Sinnae`)
+- **Line 7**: `42` (`2711–2752`: Jangam ↔ Onsu; excludes `2753–2761` Incheon transfer)
+- **Line 8**: `17` (`2811–2827`: Amsa ↔ Moran; excludes `2810 Amsa History Park` & `2828 Namwirye`)
+- **Verified Topology Exceptions (Must Be Handled Explicitly in `A_track` / `A_transfer`)**:
+  - `159 Dongmyo` sits physically between `155 Dongdaemun` and `156 Sinseol-dong`.
+  - Line 2 closes `201 City Hall ↔ 243 Chungjeongno`; Seongsu branch runs `211 ↔ 244 ↔ 245 ↔ 250 Yongdu ↔ 246 Sinseol-dong`; Sinjeong branch runs `234 Sindorim ↔ 247 ↔ 248 ↔ 249 Sinjeongnegeori ↔ 2519 Kkachisan` (Line 5).
+  - Line 3 bridges gap `321` via `320 Euljiro 3-ga ↔ 423 Chungmuro ↔ 322 Dongguk Univ.`.
+  - Line 5 forks at `2549 Gangdong` into `2550–2554` and `2555–2561`.
+  - Line 6 Eungam loop (`2611–2616`, gap `2615`) connects into main trunk `2611 Eungam ↔ 2617 Saejeol`.
+  - Hidden transfer alias: `432 Chongshin Univ. (Isu)` (Line 4) ↔ `2738 Isu` (Line 7).
+
+### Source Data Cleaning Notes (To Apply During Preprocessing)
+1. **Schema unification across `2011–2025`**: Derive `Line` from `Station No` for `2011–2016`; standardize date column (`Date`/`Transport Date`), type column (`Type`/`Boarding/Alighting`), and map all hourly columns to the canonical 19 slots (`Before 06:00` .. `22:00-23:00`, `After 23:00`).
+2. **2022 quirks**: Fill `After 24:00` NaNs (`2022-01-01` to `2022-05-31`, `82,346` rows) with `0` before summing into `After 23:00`; fill the single blank `Station No` (`2022-08-31`, `Gwangmyeongsageori`, `Boarding`) with `2750`.
+
+---
+
+## 5. STGNN Architecture, Adjacency Matrix & Hybrid Graph Taxonomy
 
 ### Candidate STGNN Architectures
 
-| Architecture | Spatial Mechanism | Temporal Mechanism | Adjacency Requirement | Why Relevant Here |
+| Architecture | Spatial Mechanism | Temporal Mechanism | Adjacency Requirement | Role in Benchmark |
 | :--- | :--- | :--- | :--- | :--- |
-| **STGCN** | Spectral GCN (ChebConv) | Gated 1D Causal Conv (TCN) | Static pre-defined `A` | Fast, clean static-graph baseline on Seoul Metro topology. |
-| **A3T-GCN** | GCN | GRU + Temporal Attention | Static pre-defined `A` | Strong on periodic rush-hour peaks; easy baseline in PyG-Temporal. |
-| **DCRNN** | Bidirectional Diffusion Conv | Seq2Seq GRU | Directed `A` | Models directional passenger wave propagation along rail corridors. |
-| **Graph WaveNet** | Diffusion Graph Conv | Dilated Causal 1D Conv | **Hybrid (Physical + Self-Adaptive)** | Strong candidate: combines real subway map with learned long-range commuter links. |
-| **AGCRN** | Node-Adaptive GCN | GRU | **Fully Adaptive** | Captures unique station-specific behaviors even without manual graph engineering. |
+| **Non-Graph Baselines** | None (stations independent) | Historical Weekly Avg / MLP / GRU / LightGBM | None | Stage 1 baseline proving spatial graph value. |
+| **STGCN** | Spectral GCN (ChebConv) | Gated 1D Causal Conv (TCN) | Static pre-defined `A` (symmetric norm) | Fast static-graph benchmark (`A_bin`, `A_type`, `A_dist`). |
+| **A3T-GCN** | GCN | GRU + Temporal Attention | Static pre-defined `A` (symmetric norm) | Periodic peak-focused static-graph baseline. |
+| **DCRNN** | Bidirectional Diffusion Conv | Seq2Seq GRU | Directed / bidirectional `P_fwd, P_bwd` | Directional corridor propagation benchmark. |
+| **Graph WaveNet** | Diffusion Graph Conv | Dilated Causal 1D Conv | **Hybrid (`P_fwd, P_bwd` + Self-Adaptive `A_adp`)** | Primary champion candidate (fast parallel temporal conv + hybrid graphs). |
+| **AGCRN** | Node-Adaptive GCN | GRU | **Fully Adaptive (`A_adp`)** | Tests purely data-driven graph without manual topology. |
+| **ASTGCN / Spatial Attn** | Spatial Attention + GCN | Temporal Attention + Conv | **Static + Dynamic `A_dyn(t)`** | Tests hour-by-hour dynamic graph weights. |
+
+### The 7 External Static Matrices (`processed/graphs/*.npy`, each `266 × 266`, raw `float32`, `< 2 MB` total)
+
+1. **`A_track.npy`** (`{0, 1}`): Physically consecutive stops on the same line (exact Seoul Metro topology).
+2. **`A_transfer.npy`** (`{0, 1}`): Cross-line transfer hub edges (~32 hubs, including `Isu` & `Kkachisan`).
+3. **`A_bin.npy`** (`{0, 1}`): Unweighted physical graph (`A_track + A_transfer`).
+4. **`A_type.npy`** (`{0, 0.6, 1.0}`): Connection-type weighted (`1.0` same-line rail, `0.6–0.7` cross-line transfers).
+5. **`A_dist.npy`** (`[0, 1]`): Haversine Gaussian distance-weighted physical graph using `seoul_metro_stations_266.geojson` (`σ ≈ 1.2–1.5 km`).
+6. **`A_walk.npy`** (`[0, 1]`): Different-line stations within `400–500 m` street-walking distance.
+7. **`A_sim_train.npy`** (`[0, 1]`): Demand-similarity ("Behavioral Twin") top-`k` (`k ≈ 8`) hourly boarding correlation graph computed **strictly on training years only** (excluding peak COVID lockdown `2020–2021` so lockdown closures don't distort behavioral twins).
+
+*(Mandatory prep at model load time: add self-loops `Ã = A + I`, apply symmetric normalization `D̃^-1/2 Ã D̃^-1/2` or row normalization `D^-1 A`, attach via PyTorch `register_buffer`, and verify `connected_components == 1` + visual map edge plot before training.)*
+
+### Internal Matrices (Inside PyTorch `nn.Module`, Saved in `model_best.pt`)
+- **`A_adp`**: Learned end-to-end via trainable node embeddings `E1, E2` (`N × d`, e.g., `266 × 10`): `Softmax(ReLU(E1 E2^T))` — asymmetric/directional; exportable post-training for interpretability plots.
+- **`A_dyn(t)`**: Recomputed per batch/hour via Spatial Attention to capture time-varying rush-hour vs. nightlife corridors.
+
+### All 5 Hybrid Graph Combinations & 3 Fusion Mechanisms
+
+| Hybrid Combination | Components | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| **Hybrid 1: Physical + Similarity** | `A_dist + A_sim_train` | 100% interpretable; zero extra trainable graph params; captures city-wide shocks without weather feed. | Static & undirected; requires tuning `top-k`. |
+| **Hybrid 2: Physical + Adaptive** | `A_dist (P_fwd, P_bwd) + A_adp` | Usually #1 accuracy; captures directional origin→destination flows; minimal manual tuning. | Learned `A_adp` less directly transparent (requires post-hoc edge inspection). |
+| **Hybrid 3: Triple-View** | `A_dist + A_sim_train + A_adp` | Maximum expressiveness; strong capstone showcase. | ~`3×` spatial conv compute; potential overlap between `A_sim` and `A_adp`. |
+| **Hybrid 4: Static + Dynamic** | `A_dist + A_dyn(t)` | Captures shifting hourly corridors (8 AM commute vs. 10 PM nightlife) + hourly attention heatmaps. | Heaviest GPU memory & slowest training on ~80k+ training steps. |
+| **Hybrid 5: Multi-Physical** | `A_track + A_transfer + A_walk` | Zero hand-guessing of rail vs. transfer vs. walk weights; clean & physically faithful. | Strictly local unless paired with `A_sim` or `A_adp`. |
+
+- **3 Fusion Mechanisms**: (1) *Early Static Blending* (`α·A1 + (1-α)·A2`, fastest/fixed ratio), (2) *Parallel Multi-Graph Conv* (`W1·(A1·X) + W2·(A2·X)`, recommended Graph WaveNet standard), (3) *Gated / Attention Fusion* (dynamic per-node/per-hour weighting, highest complexity).
+
+### Evaluation Metrics (Aligned to Fleet Minimization)
+- **Overall**: **MAE**, **RMSE**, **WAPE / sMAPE** (avoid raw MAPE due to occasional zeros).
+- **Peak-Hour Metrics**: Dedicated **Rush-Hour MAE & WAPE** (`07:00–09:00` and `17:00–20:00`) + under-prediction rate, since missing rush-hour surges directly causes insufficient fleet dispatch.
 
 ---
 
-## 4. Proposed Modeling Approach (Conceptual Strategy)
+## 6. Remaining Open Decisions (Small Items Before Coding)
 
-1. **Node Granularity**: Keep **`(Station No, Line)`** as individual nodes (`273` nodes in 2025; `~260` persistent nodes on a 14-year span) rather than merging transfer stations. Fleet dispatch is line-specific, so predicting boarding per line at interchange hubs directly supports fleet minimization.
-2. **Adjacency Matrix Design, Weighting & Hybrid Graph Approaches**:
-   - **Universal Matrix Properties**: Square `N × N` matrix indexed strictly by sorted `Station No` matching tensor `X` axis `1`; **~99.1% sparse** for physical track+transfer graphs (`~600–650` non-zero directed edges on `273` nodes; degree `1` termini, `2` regular stops, `4–8` transfer hubs); **1 single connected component** sanity check.
-   - **Mandatory Prep Steps (Before Feeding ANY Static Matrix Into an STGNN)**:
-     1. *Add Self-Loops (`Ã = A + I`)*: Diagonal set to `1` so every station combines its own past boarding with neighbors' counts.
-     2. *Normalize Weights (`[0, 1]`)*: Prevents degree-6–8 hubs from exploding relative to degree-1 endpoints — either **Row Normalization** (`P = D^-1 A`, each row sums to `1.0`, used in DCRNN / Graph WaveNet) or **Symmetric Normalization** (`D̃^-1/2 Ã D̃^-1/2`, used in STGCN / A3T-GCN).
-   - **Individual Adjacency Matrix Types**:
-     1. **Type 1 — Binary Physical (`A_bin`)**: `{0, 1}` on real Seoul Metro rail tracks + transfer hubs (zero external data; clean baseline, ignores distance & transfer friction).
-     2. **Type 2 — Connection-Type Weighted (`A_type`, Approach 1)**: Same-line consecutive stops = `1.0`, cross-line transfer hubs = `0.6–0.7`, optional lower branch weight = `0.8`, else `0` (zero external data; tunable transfer friction).
-     3. **Type 3 — Geographic Distance-Weighted (`A_dist`, Approach 2)**: Uses `(lat, lon)` from Overpass GeoJSON via Haversine Gaussian decay (`σ ≈ 1.2–1.5 km`) — closer downtown stops get `~0.75–0.95`, farther suburban hops get `~0.1–0.4`; optional Variant 3B adds short street-walking links (`~400–600 m`) between nearby lines.
-     4. **Type 4 — Demand-Similarity / "Behavioral Twin" (`A_sim`, Approach 3)**: Pairwise hourly boarding similarity computed **strictly on training years only** and sparsified to **top `k = 5–10` twins per station** (~97% sparse; prevents dense over-smoothing from shared 8 AM / midnight cycles). Provides:
-        - *City-wide early warning* for rain, snow, holidays, or early departures across distant hubs (`Yeouido` / `Gwanghwamun` → `Gangnam`), compensating for missing weather feeds.
-        - *Land-use-matched neighbors* for unusual stations (`Gimpo Int'l Airport`, `Hongik Univ.` → `Konkuk Univ.`/`Sinchon`/`Myeong-dong`).
-        - *Single-station noise smoothing* via city-wide consensus.
-     5. **Type 5 — Learned / Adaptive (`A_adp`, Approach 4)**: End-to-end trainable via node embeddings `E1, E2` (`Softmax(ReLU(E1 E2^T))`, row-normalized & **asymmetric/directional**); discovers hidden origin→destination links automatically (**Graph WaveNet** / **AGCRN**).
-   - **Hybrid / Multi-Graph Approaches (What to Combine + Pros & Cons)**:
-     1. **Hybrid 1 — Physical + Demand-Similarity (`A_phys + A_sim`)**: Combines real tracks/distances with top-`k` behavioral twins. *Pros*: 100% interpretable, zero extra learnable graph parameters, low overfitting risk. *Cons*: Static & undirected (cannot capture one-way rush-hour asymmetry), requires tuning `k`/cutoff.
-     2. **Hybrid 2 — Physical + Learned Adaptive (`A_phys + A_adp`, Graph WaveNet style)**: Combines real subway tracks (often forward `P_fwd` + backward `P_bwd`) with learned directional `A_adp`. *Pros*: Usually highest forecasting accuracy, captures asymmetric origin→destination flows, minimal manual graph tuning. *Cons*: Learned `A_adp` is less directly interpretable (black-box edges), adds trainable embedding parameters.
-     3. **Hybrid 3 — Triple-View (`A_phys + A_sim + A_adp`)**: Physical map + explicit behavioral twins + learned adaptive residual. *Pros*: Maximum expressiveness and strong capstone showcase. *Cons*: Highest graph-layer compute (`~3×` graph convs), potential redundancy between `A_sim` and `A_adp` (diminishing returns).
-     4. **Hybrid 4 — Static Physical + Dynamic Time-Varying (`A_phys + A_dyn(t)`, Spatial Attention / ASTGCN style)**: Fixed subway map + edge weights recomputed **every hour** based on live crowd state (morning commute vs. evening outflow vs. weekend nightlife). *Pros*: Most realistic modeling of shifting hourly corridors + interpretable hour-by-hour attention maps. *Cons*: Heaviest GPU memory & training time (`N × N` attention per time step across multi-year batches), harder hyperparameter tuning.
-     5. **Hybrid 5 — Multi-Physical (`A_track + A_transfer + A_walk`)**: Keeps same-line rail, underground transfers, and street-walking radius as 3 separate physical graphs so the model learns relative weights automatically. *Pros*: Clean, physically faithful, avoids hand-guessing transfer weights. *Cons*: Still purely local (misses distant city-wide links unless combined with `A_sim` or `A_adp`).
-   - **How Hybrid Matrices Are Fused Inside an STGNN (3 Mechanisms)**:
-     - *Early Static Blending* (`α·A1 + (1-α)·A2`): One blended matrix before training — works with any basic single-graph STGNN, fastest, but fixed ratio everywhere.
-     - *Parallel Multi-Graph Convolution* (`W1·(A1·X) + W2·(A2·X)`): Separate graph conv per matrix combined with learnable weights per layer (standard in Graph WaveNet / Multi-Graph STGCN — best balance of accuracy & simplicity).
-     - *Gated / Attention Fusion*: Dynamic per-node, per-hour gate deciding how much to trust physical vs. similarity/adaptive graphs — most expressive, most complex to tune.
-   - **Recommended Thesis Ablation Ladder**: No Graph (GRU/MLP) → `A_bin`/`A_type` → `A_dist` (Overpass) → **Hybrid 1 (`A_dist + A_sim`)** vs. **Hybrid 2 (`A_dist + A_adp`)**.
-3. **Feature & Temporal Design**:
-   - **Why Feed Past `Alighting` (Leaving) to Predict Future `Boarding`**:
-     - *Boomerang / Accumulation Effect*: People who alight at office hubs (`Gangnam`, `Yeouido`) at 8–10 AM or event venues (`Sports Complex`, `World Cup Stadium`) at 5–6 PM are the exact crowd who will board there hours later — even on unusual days (holidays, rain, concerts) when `Boarding` alone gives zero advance warning.
-     - *Short-Term Return Loops*: At shopping/dining/airport hubs (`Hongik Univ.`, `Myeong-dong`, `Gimpo Int'l Airport`), an alighting wave predicts a boarding wave `2–4` hours later.
-     - *Station Role & Multi-Year Evolution*: The Boarding-vs-Alighting balance distinguishes residential, office, and mixed transfer hubs — and tracks neighborhood land-use shifts across a 10-year training span.
-     - *Cross-Line Spillover (STGNN Synergy)*: Alighting surges at interchange/intercity hubs (`Seoul Station`, `Express Bus Terminal`, `Jamsil`) propagate across transfer edges to forecast boarding on connected lines.
-     - *Strict No-Leakage Rule*: Only **historical `Alighting` up to time `t`** (never future `t+1` alighting) is fed as a second input channel `[Boarding, Alighting]` → output `[Predicted Boarding]`.
-   - Model **three temporal rhythms**: recent hours (immediate dynamics), daily lag (rush-hour shape), and weekly lag (weekday vs. weekend structure).
-   - Enrich with **calendar & South Korean holiday indicators** (especially Seollal & Chuseok).
-4. **Experimental Progression (Thesis Narrative)**:
-   - **Stage 1 — Non-Graph Temporal Baselines**: Historical weekly average, MLP / GRU / LSTM (stations modeled independently).
-   - **Stage 2 — Physical-Graph STGNN**: STGCN / DCRNN using Seoul Metro rail + transfer graph → validates that spatial graph structure improves prediction.
-   - **Stage 3 — Hybrid Physical + Adaptive STGNN**: Graph WaveNet / AGCRN → validates gains from combining real subway topology with learned commuter correlations.
-5. **Validation & Fleet-Aligned Metrics**:
-   - Strict **chronological train / validation / test splits** (no temporal leakage; scalers and correlation matrices fit on training split only).
-   - **Proposed Multi-Year Split (Under Discussion)**: **10 years Train / 4 years Validation + Test** (e.g., `10 / 2 / 2` = `71.4% / 14.3% / 14.3%`, ~70k training hourly snapshots across ~260+ nodes). To make a 14-year STGNN split succeed, four specific safeguards are needed:
-     - **Fixed Graph Consistency**: Use the **core persistent station intersection** (stations operating across all 14 years) to avoid cold-start node-embedding failures on newly opened stations (e.g., Hanam extension, Amsa History Park) and dropped Line 7 stations.
-     - **COVID-19 Regime Handling**: Account for the `2020–2022` pandemic dip/recovery (via a regime flag, recent-lag anchoring / rolling normalization, and/or an ablation comparing *with* vs. *without* pandemic years in training).
-     - **Canonical Hourly Schema**: Unify historical column & bin differences across 14 years into one standard grid (e.g., 19 hourly slots, aggregating `23:00-24:00 + After 24:00` → `After 23:00`).
-     - **Compute-Friendly Architecture**: Prefer parallel temporal architectures (**STGCN**, **Graph WaveNet**) alongside recurrent baselines since ~70k time steps is ~10× heavier than single-year training.
-   - Evaluate overall **MAE, RMSE, WAPE/sMAPE** *plus* **Peak-Hour MAE/WAPE** (`07:00–09:00` and `17:00–20:00`), since under-predicting rush-hour surges has the highest fleet impact.
+- [x] **Author Full Name**: **Pranay De** (locked).
+- [x] **Final Training Start Year Tie-Breaker**: **`2011–2022`** (`12` train yrs / `2023` val / `2024–2025` test; `15` total years = `5,479` days = `104,101` hourly steps across `266` stations).
+- [x] **Forecasting Horizon (Input → Output)**: **Direct 1-Day (`H = 19` future hourly slots)** — outputs `(266 × 19)` in one shot so the prototype supports selecting any hour/range within 1 day ahead (locked).
+- [ ] **COVID Loss Weight & `A_sim_train` Policy**: To be finalized later (defaults: COVID weight `0.3–0.5`, `A_sim_train` excluding peak lockdown `2020–2021`).
+- [ ] **Static Graph Defaults & Training Hardware**: To be finalized later (`A_type` transfer=`0.6`, `A_walk`=`500 m`, `A_sim_train` `top-k=8`; GPU environment).
 
 ---
 
-## 5. Open Research Decisions
-
-- [ ] **Exact 14-Year Calendar Window**: Confirm the exact 14 years being downloaded (e.g., `2012–2025` → `2012–2021` train / `2022–2023` val / `2024–2025` test, vs. `2008–2021`) and how `2020–2021` COVID years will be handled.
-- [ ] **Adjacency Weighting Selection**: Finalize exact graph variants to benchmark (e.g., Approach 1 connection-type vs. Approach 2 Overpass distance-weighted vs. Multi-Graph combining Physical + Approach 3 Demand-Similarity / Approach 4 Learned Adaptive).
-- [ ] **Forecasting Horizon**: Decide between short-term dynamic dispatch forecasting (e.g., next **1–3 hours**) vs. day-ahead fleet scheduling (**full next-day hourly profile**), or evaluate both.
-- [ ] **Optional External Data**: Save Overpass Turbo `GeoJSON` export for exact station coordinates (Approach 2); decide whether to add Seoul historical weather data.
-- [ ] **Model Lineup**: Finalize exact baseline + STGNN models to benchmark.
-
----
-
-## 6. Research Log
+## 7. Chronological Research Log
 
 | Date | Milestone / Topic | Key Outcomes |
 | :--- | :--- | :--- |
 | **2026-12-03** | Scope Lock & Workspace Rules | Established `GEMINI.md` (strictly protecting `SIH-2026` as read-only) and `PROJECT_CONTEXT.md` for cross-chat synchronization. |
 | **2026-12-03** | STGNN Background Research | Surveyed graph construction methods (route, distance, functional/OD, adaptive) and core STGNN architectures (STGCN, A3T-GCN, DCRNN, Graph WaveNet, AGCRN) for public transit boarding prediction. |
-| **2026-12-03** | Korean Dataset Feasibility Audit | Inspected translated 2021 & 2025 Seoul Metro Lines 1–8 hourly datasets. Confirmed high STGNN feasibility (`273` nodes, `100%` completeness in 2025, `<1%` zeros, sequential station codes + `32` transfer hubs + `Alighting` auxiliary signal). Flagged COVID shift, mid-year station renames, and Seoul Metro loop/branch topology quirks. |
-| **2026-12-03** | Approach & Archive Strategy | Noted full 14+ year archive (from 2008) exists; outlined multi-view graph strategy (`(Station, Line)` nodes, rail + transfer + adaptive views), `Alighting` input channel, 3-timescale temporal strategy, and multi-year selection trade-offs. |
-| **2026-12-03** | 10-Year Train / 4-Year Val+Test Split Discussion | Proposed `10 / 4` chronological split (~71/14/14 if `10 / 2 / 2`). Logged key STGNN requirements for a 14-year span: persistent-station graph intersection, COVID-19 drift mitigation/ablation, canonical 19-slot schema unification, and compute scaling (~70k steps). |
-| **2026-12-03** | Full Station Audit & Overpass Map Visualization | Extracted all `285` union (`273` in 2025, `284` in 2021) unique station-line entries across Lines 1–8; uncovered critical out-of-order `Station No` positions (`159 Dongmyo`, `250 Yongdu`, `2828 Namwirye`, Line 2/5 branches) and hidden `Isu` transfer alias; rendered all 8 official color-coded Seoul Metro lines via Overpass Turbo (`11` relations, `178` track ways, `295` stops) and verified PNG & GeoJSON export workflow. |
-| **2026-12-04** | Adjacency Matrix & Weighted Graph Strategy | Renamed research tracker to `RESEARCH_LOG.md`. Documented adjacency matrix properties (`N × N`, ~99% sparse, self-loops, normalization, single component), compared all 4 weighting approaches (Connection-Type, Distance-Based via Overpass GeoJSON, Demand-Similarity Behavioral Twins, Learned Adaptive), and analyzed how Approach 3 complements the physical track graph for city-wide shock detection and land-use matching. |
-| **2026-12-04** | Role of `Alighting` (Leaving) as Input Feature | Documented how past `Alighting` counts boost `Boarding` prediction (boomerang/accumulation effect for workdays & events, 2–4h retail return waves, station land-use identity over 10 years, transfer-hub spillover) with strict no-leakage framing (past alighting only as input channel). |
-| **2026-12-04** | Full 18-Year Korean Archive Translation (`2008–2025`) | Audited all 20 files in `Datasets/Korean DataSet/`; skipped already-translated `2021` and 3 redundant partial `2023/2024` overlap CSVs (`20230630`, `20231031`, `23.11_24.01`); translated remaining 16 annual files (`2008–2020`, `2022–2024`, converting `2017–2019` `.xlsx` to CSV) into `Datasets/Translated Korean Dataset/`. Verified `0` non-ASCII bytes across all 18 continuous years (`2008–2025`, `6,575` days), normalized 2008–2016 thousands commas/whitespace/trailing `(code)` suffixes, and documented schema evolution + 2022 `After 24:00` COVID-suspension nulls and 1 blank `Station No` (`2022-08-31 Gwangmyeongsageori` = `2750`). |
-| **2026-12-04** | Detailed Adjacency Matrix & Hybrid Graph Taxonomy | Documented full specs for all 5 matrix types (`A_bin`, `A_type`, `A_dist`, `A_sim`, `A_adp`), mandatory prep steps (self-loops + normalization), all 5 Hybrid combinations (`A_phys+A_sim`, `A_phys+A_adp`, Triple-View, Static+Dynamic `A_dyn(t)`, Multi-Physical) with pros/cons, and 3 fusion mechanisms (Early Blending, Parallel Multi-Graph Conv, Gated Fusion). |
+| **2026-12-03** | Initial Korean Dataset Feasibility Audit | Inspected translated `2021` & `2025` Seoul Metro Lines 1–8 samples. Confirmed high STGNN feasibility (`273` nodes in 2025, `100%` complete, `<1%` zeros, sequential station codes + `32` transfer hubs + `Alighting` auxiliary signal). |
+| **2026-12-03** | Full Station Audit & Overpass Visualization | Extracted all `285` union unique stations; uncovered out-of-order station codes (`159 Dongmyo`, `250 Yongdu`, `2828 Namwirye`), Line 2/5/6 loops & branches, and hidden `Isu` transfer alias; rendered official color-coded Seoul Metro Lines 1–8 map on Overpass Turbo. |
+| **2026-12-04** | Full 18-Year Korean Archive Translation (`2008–2025`) | Translation Chat completed translating all 18 continuous years (`2008–2025`, `6,575` days, `0` non-ASCII bytes) into `Datasets/Translated Korean Dataset/`, documenting `2022` COVID curfew NaNs and the single blank `Station No` (`2022-08-31 Gwangmyeongsageori = 2750`). |
+| **2026-12-04** | Adjacency Matrix, `Alighting` Feature & Hybrid Taxonomy | Renamed research tracker to `RESEARCH_LOG.md`. Documented all 5 matrix types, 5 Hybrid combinations + pros/cons, 3 fusion mechanisms, and the 4 mechanisms by which past `Alighting` boosts `Boarding` forecasts. |
+| **2026-12-05** | 18-Year Persistence Audit, COVID Curve & GeoJSON Staging | Audited all 18 CSVs: quantified annual boarding trend (`2008–2019` ~17.6k → `2020–2021` `-28%` → `2022` `-19%` → `2023` `-12%` → `2024–2025` `-8%`); verified `266` 100%-complete stations across `2011–2025`; moved Overpass GeoJSON to `Datasets/GeoJSON/seoul_metro_stations_266.geojson` (`614` Point features). |
+| **2026-12-05** | Core Experimental Decisions Locked (D1–D8 & R1–R11) | Formally locked: exclude `2008–2010`, fixed `N = 266` graph, COVID flagged & down-weighted in training, chronological split (`Train 2011/2012–2022`, `Val 2023`, `Test 2024–2025`), full static+hybrid benchmark, and external/internal storage design. Documented all 11 rejected alternatives (`R1–R11`) for final report reference. |
+| **2026-12-05** | Author, Start Year & Forecasting Horizon Locked (D9 & R12) | Recorded researcher name (**Pranay De**), locked **`2011–2022`** Train (`12` yrs / `104,101` total 19-slot steps across `2011–2025`), and locked **Direct 1-Day Multi-Step Forecasting (`H = 19` hourly slots)** (`D9`) to power arbitrary within-day prototype queries without recursive `1h` drift or missing-`Alighting` bottlenecks (`R12`). |

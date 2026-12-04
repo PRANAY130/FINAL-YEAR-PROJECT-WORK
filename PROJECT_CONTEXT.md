@@ -57,6 +57,8 @@ Because STGNN requires **graph-structured spatio-temporal data** (nodes, edges, 
 - **Translated File Path(s)** (`Datasets/Translated Korean Dataset/`):
   - `Seoul_Metro_{2008..2024}_Daily_Station_Hourly_Boarding_Alighting_Lines_1_8.csv` (17 annual CSVs; `2017–2019` converted from `.xlsx`)
   - `Seoul_Metro_Station_Daily_Hourly_Boarding_Alighting_20251231.csv` (`2025`, previously translated)
+- **Spatial Coordinate GeoJSON**:
+  - `Datasets/GeoJSON/seoul_metro_stations_266.geojson` (`614` Point features: `283` per-line `stop_position` nodes with `@relations` line refs + `331` `railway=station` nodes; `307` with `ref`, `517` with `name:en`; ~100% coverage of all 266 core stations).
 - **Skipped Source Files in `Datasets/Korean DataSet/`**:
   - `서울교통공사 2021년 일별 역별 시간대별 승하차인원(1_8호선).csv` — **already translated** in earlier pass (kept untouched).
   - `서울교통공사_역별 일별 시간대별 승하차인원_20230630.csv` (`2023-01-01`..`2023-06-30`) — 100% duplicate subset of full `2023`.
@@ -79,8 +81,11 @@ Because STGNN requires **graph-structured spatio-temporal data** (nodes, edges, 
     2. Single row (`2022-08-31`, Line `7`, `Gwangmyeongsageori`, `Boarding`, row index `132480`) has a blank `Station No` in the original CSV (belongs to `Station No = 2750`).
   - Rail topology requires handling Line 1 `159 Dongmyo`, Line 2 loop + branches, Line 5 fork, Line 6 loop, Line 8 `2828 Namwirye`, and hidden `Isu` transfer alias (`432`/`2738`).
 
-### STGNN Modeling Decisions *(to be filled once dataset is inspected)*
-- **Graph Definition (Nodes & Edges)**: _TBD after dataset inspection_
-- **Selected STGNN Architecture(s)**: _TBD (candidates: STGCN, Graph WaveNet, AGCRN, DCRNN, A3T-GCN)_
-- **Train / Val / Test Split Strategy**: _TBD (chronological split to prevent temporal leakage)_
-- **Evaluation Metrics**: _TBD (e.g., MAE, RMSE, WAPE / SMAPE)_
+### STGNN Modeling Decisions *(Locked 2026-12-05 — Full Details in `RESEARCH_LOG.md`)*
+- **Year Scope**: Exclude `2008–2010`; use **`2011–2025`** (`15` yrs = `5,479` days = `104,101` uniform 19-slot hourly steps).
+- **Graph Nodes (`N`)**: **`266` core persistent `(Station No, Line)` nodes** (`233` unique station names) — 100% complete Boarding & Alighting on every day from `2011–2025` (fixing 1 blank `Station No` on `2022-08-31 Gwangmyeongsageori → 2750`).
+- **Train / Val / Test Split**: **Train** `2011–2022` (`12` yrs) | **Val** `2023` (`1` yr, clean post-COVID normal) | **Test** `2024–2025` (`2` yrs, untouched post-COVID steady state).
+- **COVID-19 Strategy**: Keep COVID years in training with **`is_covid_restriction` flag** (`2020-02` to `2022-05`) and **lower training loss weight** (fill Jan–May 2022 `After 24:00` curfew NaNs with `0`).
+- **Graph Benchmark Scope & Storage**: Benchmark **all** adjacency & hybrid approaches — `7` raw static `.npy` matrices (`A_track`, `A_transfer`, `A_bin`, `A_type`, `A_dist`, `A_walk`, `A_sim_train`) stored externally in `processed/graphs/` alongside `station_index.json`; `A_adp`, `A_dyn(t)`, and fusion weights internal in PyTorch.
+- **Input Features → Target**: Historical `[Boarding, Alighting]` + temporal/holiday/`is_covid_restriction` flags → **Direct 1-Day Multi-Step Future `[Predicted Boarding]` (`H = 19` hourly slots, shape `266 × 19`)** so the prototype supports selecting any time slot within the next 1 day.
+- **Evaluation Metrics**: Overall **MAE, RMSE, WAPE/sMAPE** + **Peak-Hour MAE/WAPE** (`07:00–09:00` and `17:00–20:00`).
