@@ -19,9 +19,9 @@
 
 ## 2. Active Workstreams (Multi-Chat Sync)
 
-- **Chat 1 — Korean Dataset Translation** (Completed)
-  - Status: Translation complete (0 untranslated Korean station names remaining in both CSVs).
-  - Output: Two translated Seoul Metro CSVs in `Datasets/Translated Korean Dataset/`.
+- **Chat 1 — Korean Dataset Translation** (Completed — Full 18-Year Archive: `2008–2025`)
+  - Status: Full 18-year translation complete (`0` remaining Korean / non-ASCII bytes across all 18 UTF-8 CSVs).
+  - Output: 18 annual translated Seoul Metro CSVs (`2008–2025`) in `Datasets/Translated Korean Dataset/`. Skipped already-translated `2021` (kept existing file untouched) and 3 redundant partial-year `2023/2024` overlap files (`20230630`, `20231031`, `23.11_24.01`).
 - **Chat 2 — STGNN Research & Implementation** (This chat)
   - Status: STGNN research & dataset feasibility audit complete (**Highly Feasible**). Ready to design exact graph construction & STGNN pipeline upon user approval.
   - Responsibility: Graph construction, spatio-temporal feature engineering, STGNN modeling, training, and evaluation for passenger onboarding prediction.
@@ -46,21 +46,32 @@ Because STGNN requires **graph-structured spatio-temporal data** (nodes, edges, 
 
 ## 4. Handoff Log (Update Here When Milestones Finish)
 
-### Translation Handoff *(Verified during feasibility audit)*
-- **Status**: Complete (0 nulls, 0 negative values, 0 remaining Korean station names)
-- **Translated File Path(s)**:
-  - `Datasets/Translated Korean Dataset/Seoul_Metro_2021_Daily_Station_Hourly_Boarding_Alighting_Lines_1_8.csv` (204,374 rows × 26 cols)
-  - `Datasets/Translated Korean Dataset/Seoul_Metro_Station_Daily_Hourly_Boarding_Alighting_20251231.csv` (199,290 rows × 26 cols)
-- **Granularity (Spatial)**: Station-Line level (`Station No` across Seoul Metro Lines 1–8: **273 stations** in 2025, **284** in 2021, **272 common**; 32 multi-line transfer stations in 2025)
-- **Granularity (Temporal)**: Hourly operating-day bins — **20 slots/day** in 2025 (`Before 06:00` through `23:00-24:00` + `After 24:00` = 7,300 steps/yr), **19 slots/day** in 2021 (`Before 06:00` through `After 23:00` + `Total` = 6,935 steps/yr)
-- **Date Range**: Full year `2021-01-01` to `2021-12-31` (365 days) and full year `2025-01-01` to `2025-12-31` (365 days) — **note 3-year gap (2022–2024 missing)** and +28.7% post-COVID ridership shift
-- **Key Columns Available for Graph Construction**: `Line`, sequential `Station No`, `Station Name` (for cross-line transfer links); **no lat/lon columns included** (physical rail + transfer graph + adaptive/correlation graph can be constructed directly; Seoul Metro coordinates optional)
-- **Target Column**: `Boarding` rows (hourly counts); `Alighting` rows also available as a strong auxiliary node feature
+### Translation Handoff *(Full 18-Year Archive: `2008–2025` Completed 2026-12-04)*
+- **Status**: Complete (`0` remaining Korean / non-ASCII bytes across all 18 annual CSVs; verified exact integer sums and full 365/366-day coverage for every year)
+- **Translated File Path(s)** (`Datasets/Translated Korean Dataset/`):
+  - `Seoul_Metro_{2008..2024}_Daily_Station_Hourly_Boarding_Alighting_Lines_1_8.csv` (17 annual CSVs; `2017–2019` converted from `.xlsx`)
+  - `Seoul_Metro_Station_Daily_Hourly_Boarding_Alighting_20251231.csv` (`2025`, previously translated)
+- **Skipped Source Files in `Datasets/Korean DataSet/`**:
+  - `서울교통공사 2021년 일별 역별 시간대별 승하차인원(1_8호선).csv` — **already translated** in earlier pass (kept untouched).
+  - `서울교통공사_역별 일별 시간대별 승하차인원_20230630.csv` (`2023-01-01`..`2023-06-30`) — 100% duplicate subset of full `2023`.
+  - `서울교통공사_역별 일별 시간대별 승하차인원 정보_20231031.csv` (`2023-01-01`..`2023-10-31`) — 100% duplicate subset of full `2023`.
+  - `서울교통공사_역별 일별 시간대별 승하차인원 정보_23.11_24.01.csv` (`2023-11-01`..`2024-01-31`) — redundant partial overlap with full `2023` + `2024` (99.88% duplicate; only 58 excluded-station rows like `321`/`2615`/`2649`/`2753`).
+- **Date Range**: Continuous 18-year span `2008-01-01` to `2025-12-31` (**6,575 days** — every leap year `2008, 2012, 2016, 2020, 2024` has 366 days; all other years have 365 days; ~3.59M total rows).
+- **Schema Variations Across Years (Important for STGNN Unification)**:
+  - **2008–2016 (24 cols)**: `Date`, `Station No`, `Station Name`, `Type`, `05:00-06:00` .. `23:00-24:00`, `After 24:00` (no `Line` or `Serial No` column; trailing `(code)` stripped from `Station Name`; thousands commas & extra whitespace cleaned to pure integers).
+  - **2017 (27 cols, from `.xlsx`)**: Adds `Day Type` (`Weekday`, `Saturday`, `Holiday/Sunday`, `New Year's Day`, `Lunar New Year`, `Chuseok`), `Line` (`1`–`8`), `05:00-06:00` .. `23:00-24:00`, `00:00-01:00`, `Total`.
+  - **2018 (26 cols, from `.xlsx`)**: `Date`, `Line` (`Line 1`–`Line 8`), `Station No`, `Station Name`, `Type`, `05:00-06:00` .. `23:00-24:00`, `00:00-01:00`, `Total`.
+  - **2019 (26 cols, from `.xlsx`)**: Same as 2018 but first/last bins are `Before 06:00` and `After 24:00`.
+  - **2020 (25 cols)**: `Date`, `Line` (`Line 1`–`Line 8`), `Station No`, `Station Name`, `Type`, `Before 06:00` .. `23:00-24:00`, `After 24:00` (no `Total` or `Serial No`).
+  - **2021 (26 cols)**: `Serial No`, `Date`, `Line` (`1`–`8`), `Station No`, `Station Name`, `Type`, `Before 06:00` .. `22:00-23:00`, `After 23:00`, `Total` (**19 hourly bins** — `23:00-24:00` + `After 24:00` merged into `After 23:00`).
+  - **2022–2025 (26 cols)**: `Serial No`, `Transport Date` (or `Date` in 2024), `Line` (`1`–`8` in 2022; `Line 1`–`Line 8` in 2023–2025), `Station No`, `Station Name`, `Boarding/Alighting` (or `Type` in 2024), `Before 06:00` .. `23:00-24:00`, `After 24:00` (**20 hourly bins**).
+- **Target Column**: `Boarding` rows (hourly counts); `Alighting` rows also available as a strong auxiliary node feature.
 - **Notes / Quirks**:
-  - 2025 is **100% complete** across all 273 `Station No`s × 365 days (mid-year renames for `409` Danggogae→Buramsan and `428`/`2629` Samgakji→Samgakji (War Memorial of Korea) — always key nodes by `Station No`).
-  - Minor schema differences between 2021 and 2025 (`Date` vs `Transport Date`, `Type` vs `Boarding/Alighting`, `Line` int vs `'Line X'`, 19 vs 20 hourly bins).
-  - Rail topology requires handling Line 2 loop + branches, Line 5 fork, Line 6 loop, and numbering gaps (`321`, `2615`).
-  - Very low zero rate (0.85% in 2025, 0.22% in 2021).
+  - **Always key nodes by `Station No`** (historical renames across 2008–2025 include `Dongdaemun Stadium`→`Dongdaemun History & Culture Park (DDP)`, `Seongnae`→`Jamsillaru`, `Miasamgeori`→`Miasageori`, `Sincheon`→`Jamsilsaenae`, `Ttukseom Park`→`Jayang (Ttukseom Hangang Park)`, `Danggogae`→`Buramsan`, and parenthetical subname additions).
+  - **2022 Data Quirks (preserved faithfully from source)**:
+    1. `After 24:00` is empty (`NaN`) for `2022-01-01` through `2022-05-31` (82,346 rows) because Seoul Metro suspended post-midnight trains during COVID until June 1, 2022.
+    2. Single row (`2022-08-31`, Line `7`, `Gwangmyeongsageori`, `Boarding`, row index `132480`) has a blank `Station No` in the original CSV (belongs to `Station No = 2750`).
+  - Rail topology requires handling Line 1 `159 Dongmyo`, Line 2 loop + branches, Line 5 fork, Line 6 loop, Line 8 `2828 Namwirye`, and hidden `Isu` transfer alias (`432`/`2738`).
 
 ### STGNN Modeling Decisions *(to be filled once dataset is inspected)*
 - **Graph Definition (Nodes & Edges)**: _TBD after dataset inspection_
