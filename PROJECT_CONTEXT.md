@@ -15,6 +15,12 @@
 | **Target Model** | — | **STGNN** (Spatio-Temporal Graph Neural Network) |
 | **Broader Goal** | Fleet minimization | Fleet minimization (this project delivers the passenger onboarding prediction module) |
 
+### Ignored / Non-Functional Files (Do Not Use)
+The following legacy files inside `Project/` are **non-functional** and must be **ignored** for all Final Year Project modeling, baselines, and research (do not execute, import, or build upon them):
+- `Project/01_Shared_MLP_Passenger_Prediction.ipynb`
+- `Project/02_Shared_GRU_Passenger_Prediction.ipynb`
+- `Project/historical_demand_latest.csv`
+
 ---
 
 ## 2. Active Workstreams (Multi-Chat Sync)
