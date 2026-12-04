@@ -83,13 +83,25 @@ Because subway passenger demand exhibits both **strong spatial coupling** (adjac
 
 ## 4. Proposed Modeling Approach (Conceptual Strategy)
 
-1. **Node Granularity**: Keep **`(Station No, Line)`** as individual nodes (`273` nodes) rather than merging transfer stations. Fleet dispatch is line-specific, so predicting boarding per line at interchange hubs directly supports fleet minimization.
-2. **Multi-View Graph Construction**:
-   - **Physical Rail Edges**: True Seoul Metro Lines 1–8 track connectivity (loop, branches, forks accurately encoded).
-   - **Transfer Hub Edges**: Cross-line edges linking shared interchange stations (`~32` hubs).
-   - **Learned Adaptive Matrix**: Combined with physical views (Graph WaveNet / hybrid style) to capture non-adjacent origin ↔ destination correlations (e.g., residential suburbs ↔ Gangnam/Yeouido).
+1. **Node Granularity**: Keep **`(Station No, Line)`** as individual nodes (`273` nodes in 2025; `~260` persistent nodes on a 14-year span) rather than merging transfer stations. Fleet dispatch is line-specific, so predicting boarding per line at interchange hubs directly supports fleet minimization.
+2. **Adjacency Matrix Design & Weighting Strategy**:
+   - **Matrix Characteristics**: Square `N × N` matrix indexed strictly by sorted `Station No` matching tensor `X` axis `1`; **~99% sparse** (typical degree `2` on regular stops, `1` at termini, `4–8` at multi-line transfer hubs); **self-loops added** (`A + I`) so each station blends its own history with neighbors; **normalized** (row or symmetric normalization) so values stay in `[0, 1]` and high-degree hubs don't overpower terminus stations; verified as **1 single connected component**.
+   - **Four Weighting Approaches Evaluated**:
+     1. **Approach 1 — Connection-Type Weights**: Same-line consecutive stops = `1.0`; cross-line transfer hubs = `0.6–0.7`; all else = `0`. Fastest zero-external-data baseline.
+     2. **Approach 2 — Distance-Based Weights**: Uses station `(lat, lon)` from the Overpass GeoJSON export so physically closer downtown stops get higher weights (`~0.9`) and farther suburban hops get lower weights (`~0.4–0.5`), optionally adding short walking-distance cross-line links (`~0.3`).
+     3. **Approach 3 — Demand-Similarity ("Behavioral Twin") Weights**: Computes hourly boarding similarity **strictly on training years** and keeps only the **top `5–10` closest twins per station** (preventing dense over-smoothing from shared 8 AM / midnight cycles). Helps STGNN by:
+        - Giving an **indirect city-wide early-warning signal** for rain, snow, holidays, or early office departures across distant hubs (e.g., `Yeouido` / `Gwanghwamun` → `Gangnam`), compensating for the absence of a weather feed.
+        - Giving **unusual stations better neighbors** (e.g., `Gimpo Int'l Airport` or `Hongik Univ.` share signals with matching commercial/nightlife/transport hubs rather than quiet residential neighbors).
+        - **Denoising single-station fluctuations** via consensus across similar stations across Seoul.
+     4. **Approach 4 — Learned / Adaptive Weights**: End-to-end trainable (and optionally directional) adjacency learned via node embeddings (**Graph WaveNet** / **AGCRN**).
+   - **Planned Multi-Graph Fusion**: Pair a **Physical Track/Distance Graph (Approach 1 or 2)** — capturing local stop-to-stop spillover & transfer waves — with **Demand-Similarity (Approach 3)** and/or **Learned Adaptive (Approach 4)** — capturing city-wide behavioral coupling — so the STGNN leverages both views simultaneously.
 3. **Feature & Temporal Design**:
-   - Feed both **`Boarding` and `Alighting`** as node input channels (morning alighting at work hubs informs evening boarding demand) while predicting **`Boarding` only**.
+   - **Why Feed Past `Alighting` (Leaving) to Predict Future `Boarding`**:
+     - *Boomerang / Accumulation Effect*: People who alight at office hubs (`Gangnam`, `Yeouido`) at 8–10 AM or event venues (`Sports Complex`, `World Cup Stadium`) at 5–6 PM are the exact crowd who will board there hours later — even on unusual days (holidays, rain, concerts) when `Boarding` alone gives zero advance warning.
+     - *Short-Term Return Loops*: At shopping/dining/airport hubs (`Hongik Univ.`, `Myeong-dong`, `Gimpo Int'l Airport`), an alighting wave predicts a boarding wave `2–4` hours later.
+     - *Station Role & Multi-Year Evolution*: The Boarding-vs-Alighting balance distinguishes residential, office, and mixed transfer hubs — and tracks neighborhood land-use shifts across a 10-year training span.
+     - *Cross-Line Spillover (STGNN Synergy)*: Alighting surges at interchange/intercity hubs (`Seoul Station`, `Express Bus Terminal`, `Jamsil`) propagate across transfer edges to forecast boarding on connected lines.
+     - *Strict No-Leakage Rule*: Only **historical `Alighting` up to time `t`** (never future `t+1` alighting) is fed as a second input channel `[Boarding, Alighting]` → output `[Predicted Boarding]`.
    - Model **three temporal rhythms**: recent hours (immediate dynamics), daily lag (rush-hour shape), and weekly lag (weekday vs. weekend structure).
    - Enrich with **calendar & South Korean holiday indicators** (especially Seollal & Chuseok).
 4. **Experimental Progression (Thesis Narrative)**:
@@ -110,8 +122,9 @@ Because subway passenger demand exhibits both **strong spatial coupling** (adjac
 ## 5. Open Research Decisions
 
 - [ ] **Exact 14-Year Calendar Window**: Confirm the exact 14 years being downloaded (e.g., `2012–2025` → `2012–2021` train / `2022–2023` val / `2024–2025` test, vs. `2008–2021`) and how `2020–2021` COVID years will be handled.
+- [ ] **Adjacency Weighting Selection**: Finalize exact graph variants to benchmark (e.g., Approach 1 connection-type vs. Approach 2 Overpass distance-weighted vs. Multi-Graph combining Physical + Approach 3 Demand-Similarity / Approach 4 Learned Adaptive).
 - [ ] **Forecasting Horizon**: Decide between short-term dynamic dispatch forecasting (e.g., next **1–3 hours**) vs. day-ahead fleet scheduling (**full next-day hourly profile**), or evaluate both.
-- [ ] **Optional External Data**: Decide whether to supplement with Seoul Metro station GPS coordinates (for distance-weighted edges) or Seoul historical weather data.
+- [ ] **Optional External Data**: Save Overpass Turbo `GeoJSON` export for exact station coordinates (Approach 2); decide whether to add Seoul historical weather data.
 - [ ] **Model Lineup**: Finalize exact baseline + STGNN models to benchmark.
 
 ---
@@ -125,4 +138,6 @@ Because subway passenger demand exhibits both **strong spatial coupling** (adjac
 | **2026-12-03** | Korean Dataset Feasibility Audit | Inspected translated 2021 & 2025 Seoul Metro Lines 1–8 hourly datasets. Confirmed high STGNN feasibility (`273` nodes, `100%` completeness in 2025, `<1%` zeros, sequential station codes + `32` transfer hubs + `Alighting` auxiliary signal). Flagged COVID shift, mid-year station renames, and Seoul Metro loop/branch topology quirks. |
 | **2026-12-03** | Approach & Archive Strategy | Noted full 14+ year archive (from 2008) exists; outlined multi-view graph strategy (`(Station, Line)` nodes, rail + transfer + adaptive views), `Alighting` input channel, 3-timescale temporal strategy, and multi-year selection trade-offs. |
 | **2026-12-03** | 10-Year Train / 4-Year Val+Test Split Discussion | Proposed `10 / 4` chronological split (~71/14/14 if `10 / 2 / 2`). Logged key STGNN requirements for a 14-year span: persistent-station graph intersection, COVID-19 drift mitigation/ablation, canonical 19-slot schema unification, and compute scaling (~70k steps). |
-| **2026-12-03** | Full Station Audit & Overpass Map Visualization | Extracted all `285` union (`273` in 2025, `284` in 2021) unique station-line entries across Lines 1–8; uncovered critical out-of-order `Station No` positions (`159 Dongmyo`, `250 Yongdu`, `2828 Namwirye`, Line 2/5 branches) and hidden `Isu` transfer alias; prepared verified OSM Overpass Turbo queries for visual route inspection. |
+| **2026-12-03** | Full Station Audit & Overpass Map Visualization | Extracted all `285` union (`273` in 2025, `284` in 2021) unique station-line entries across Lines 1–8; uncovered critical out-of-order `Station No` positions (`159 Dongmyo`, `250 Yongdu`, `2828 Namwirye`, Line 2/5 branches) and hidden `Isu` transfer alias; rendered all 8 official color-coded Seoul Metro lines via Overpass Turbo (`11` relations, `178` track ways, `295` stops) and verified PNG & GeoJSON export workflow. |
+| **2026-12-04** | Adjacency Matrix & Weighted Graph Strategy | Renamed research tracker to `RESEARCH_LOG.md`. Documented adjacency matrix properties (`N × N`, ~99% sparse, self-loops, normalization, single component), compared all 4 weighting approaches (Connection-Type, Distance-Based via Overpass GeoJSON, Demand-Similarity Behavioral Twins, Learned Adaptive), and analyzed how Approach 3 complements the physical track graph for city-wide shock detection and land-use matching. |
+| **2026-12-04** | Role of `Alighting` (Leaving) as Input Feature | Documented how past `Alighting` counts boost `Boarding` prediction (boomerang/accumulation effect for workdays & events, 2–4h retail return waves, station land-use identity over 10 years, transfer-hub spillover) with strict no-leakage framing (past alighting only as input channel). |
