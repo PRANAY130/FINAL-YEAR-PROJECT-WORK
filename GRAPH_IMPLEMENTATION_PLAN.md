@@ -14,9 +14,9 @@
 | Phase / Track | Deliverable(s) | Depends On | Owner | Status |
 | :--- | :--- | :---: | :--- | :---: |
 | **Phase 0: Shared Foundation** | `requirements_graphs.txt`, `processed/station_index.json`, `processed/station_index.csv`, `src/graphs/validate_matrix.py` | — | Lead (Pranay) | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 1** | `src/graphs/build_A_track.py` → `processed/graphs/A_track.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
+| **Phase 1 — Track 1** | `src/graphs/build_A_track.py` → `processed/graphs/A_track.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | _Assign teammate_ | `[ ] WAITING ON TRACK 1 & 2` |
+| **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | _Assign teammate_ | `[ ] READY TO START` |
 | **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[ ] WAITING ON TRACK 3` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | _Assign teammate_ | `[ ] WAITING ON TRACK 3` |
 | **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
@@ -93,7 +93,7 @@ flowchart TD
 ### Phase 1 — Parallel Teammate Matrix Tracks
 
 #### Track 1 — `A_track.npy` (Same-Line Rail Tracks Only)
-- [ ] Create `src/graphs/build_A_track.py` → outputs `processed/graphs/A_track.npy`
+- [x] Create `src/graphs/build_A_track.py` → outputs `processed/graphs/A_track.npy` (`260` undirected same-line edges, `99.27%` sparse, `8` components, `0.557–2.533 km`, `validate_matrix.py` PASS)
 - **Spec**: Binary `{0.0, 1.0}` connecting physically consecutive stops on the **same line only** (cross-line transfers stay `0.0`).
 - **Required real Seoul Metro topology exceptions** (do NOT blindly use `Station No ± 1`):
   - **Line 1**: `150–155 → 159 (Dongmyo) → 156 → 157 → 158`
