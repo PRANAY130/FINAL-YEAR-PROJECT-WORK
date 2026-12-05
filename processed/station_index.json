@@ -1,0 +1,2674 @@
+{
+  "metadata": {
+    "num_nodes": 266,
+    "year_range": "2011-2025",
+    "train_years": "2011-2022",
+    "val_years": "2023",
+    "test_years": "2024-2025",
+    "forecast_horizon_hours": 19,
+    "sorted_by": "station_no (ascending)",
+    "geojson_source": "Datasets/GeoJSON/seoul_metro_stations_266.geojson"
+  },
+  "stations": [
+    {
+      "node_idx": 0,
+      "station_no": 150,
+      "line": 1,
+      "name_en": "Seoul Station",
+      "name_kr": "서울역",
+      "lat": 37.557248,
+      "lon": 126.972668,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 1,
+      "station_no": 151,
+      "line": 1,
+      "name_en": "City Hall",
+      "name_kr": "시청",
+      "lat": 37.566311,
+      "lon": 126.977135,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 2,
+      "station_no": 152,
+      "line": 1,
+      "name_en": "Jonggak",
+      "name_kr": "종각",
+      "lat": 37.570203,
+      "lon": 126.98424,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 3,
+      "station_no": 153,
+      "line": 1,
+      "name_en": "Jongno 3-ga",
+      "name_kr": "종로3가",
+      "lat": 37.570499,
+      "lon": 126.993332,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 4,
+      "station_no": 154,
+      "line": 1,
+      "name_en": "Jongno 5-ga",
+      "name_kr": "종로5가",
+      "lat": 37.571033,
+      "lon": 127.003071,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 5,
+      "station_no": 155,
+      "line": 1,
+      "name_en": "Dongdaemun",
+      "name_kr": "동대문",
+      "lat": 37.572044,
+      "lon": 127.012156,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 6,
+      "station_no": 156,
+      "line": 1,
+      "name_en": "Sinseol-dong",
+      "name_kr": "신설동",
+      "lat": 37.576334,
+      "lon": 127.025512,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 7,
+      "station_no": 157,
+      "line": 1,
+      "name_en": "Jegi-dong",
+      "name_kr": "제기동",
+      "lat": 37.578263,
+      "lon": 127.035911,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 8,
+      "station_no": 158,
+      "line": 1,
+      "name_en": "Cheongnyangni (Univ. of Seoul)",
+      "name_kr": "청량리",
+      "lat": 37.58061,
+      "lon": 127.046164,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 9,
+      "station_no": 159,
+      "line": 1,
+      "name_en": "Dongmyo",
+      "name_kr": "동묘앞",
+      "lat": 37.573755,
+      "lon": 127.01813,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 10,
+      "station_no": 201,
+      "line": 2,
+      "name_en": "City Hall",
+      "name_kr": "시청",
+      "lat": 37.563091,
+      "lon": 126.973964,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 11,
+      "station_no": 202,
+      "line": 2,
+      "name_en": "Euljiro 1-ga",
+      "name_kr": "을지로입구",
+      "lat": 37.565978,
+      "lon": 126.982607,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 12,
+      "station_no": 203,
+      "line": 2,
+      "name_en": "Euljiro 3-ga",
+      "name_kr": "을지로3가",
+      "lat": 37.566307,
+      "lon": 126.991197,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 13,
+      "station_no": 204,
+      "line": 2,
+      "name_en": "Euljiro 4-ga",
+      "name_kr": "을지로4가",
+      "lat": 37.566665,
+      "lon": 126.998,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 14,
+      "station_no": 205,
+      "line": 2,
+      "name_en": "Dongdaemun History & Culture Park (DDP)",
+      "name_kr": "동대문역사문화공원",
+      "lat": 37.565138,
+      "lon": 127.007805,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 15,
+      "station_no": 206,
+      "line": 2,
+      "name_en": "Sindang",
+      "name_kr": "신당",
+      "lat": 37.565652,
+      "lon": 127.019814,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 16,
+      "station_no": 207,
+      "line": 2,
+      "name_en": "Sangwangsimni",
+      "name_kr": "상왕십리",
+      "lat": 37.564425,
+      "lon": 127.029212,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 17,
+      "station_no": 208,
+      "line": 2,
+      "name_en": "Wangsimni (Seongdong-gu Office)",
+      "name_kr": "왕십리",
+      "lat": 37.561222,
+      "lon": 127.037136,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 18,
+      "station_no": 209,
+      "line": 2,
+      "name_en": "Hanyang Univ.",
+      "name_kr": "한양대",
+      "lat": 37.555727,
+      "lon": 127.043684,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 19,
+      "station_no": 210,
+      "line": 2,
+      "name_en": "Ttukseom",
+      "name_kr": "뚝섬",
+      "lat": 37.547587,
+      "lon": 127.046397,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 20,
+      "station_no": 211,
+      "line": 2,
+      "name_en": "Seongsu",
+      "name_kr": "성수",
+      "lat": 37.544537,
+      "lon": 127.056084,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 21,
+      "station_no": 212,
+      "line": 2,
+      "name_en": "Konkuk Univ.",
+      "name_kr": "건대입구",
+      "lat": 37.540788,
+      "lon": 127.068171,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 22,
+      "station_no": 213,
+      "line": 2,
+      "name_en": "Guui (Gwangjin-gu Office)",
+      "name_kr": "구의",
+      "lat": 37.536898,
+      "lon": 127.085103,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 23,
+      "station_no": 214,
+      "line": 2,
+      "name_en": "Gangbyeon (Dong Seoul Bus Terminal)",
+      "name_kr": "강변",
+      "lat": 37.534329,
+      "lon": 127.095259,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 24,
+      "station_no": 215,
+      "line": 2,
+      "name_en": "Jamsillaru",
+      "name_kr": "잠실나루",
+      "lat": 37.519884,
+      "lon": 127.104304,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 25,
+      "station_no": 216,
+      "line": 2,
+      "name_en": "Jamsil (Songpa-gu Office)",
+      "name_kr": "잠실",
+      "lat": 37.513691,
+      "lon": 127.101667,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 26,
+      "station_no": 217,
+      "line": 2,
+      "name_en": "Jamsilsaenae",
+      "name_kr": "잠실새내",
+      "lat": 37.511548,
+      "lon": 127.086433,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 27,
+      "station_no": 218,
+      "line": 2,
+      "name_en": "Sports Complex",
+      "name_kr": "종합운동장",
+      "lat": 37.511284,
+      "lon": 127.07532,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 28,
+      "station_no": 219,
+      "line": 2,
+      "name_en": "Samseong (World Trade Center Seoul)",
+      "name_kr": "삼성",
+      "lat": 37.509107,
+      "lon": 127.064248,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 29,
+      "station_no": 220,
+      "line": 2,
+      "name_en": "Seolleung",
+      "name_kr": "선릉",
+      "lat": 37.50444,
+      "lon": 127.048909,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 30,
+      "station_no": 221,
+      "line": 2,
+      "name_en": "Yeoksam",
+      "name_kr": "역삼",
+      "lat": 37.50079,
+      "lon": 127.036916,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 31,
+      "station_no": 222,
+      "line": 2,
+      "name_en": "Gangnam",
+      "name_kr": "강남",
+      "lat": 37.4979,
+      "lon": 127.027608,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 32,
+      "station_no": 223,
+      "line": 2,
+      "name_en": "Seoul Nat'l Univ. of Education (Court & Prosecutors' Office)",
+      "name_kr": "교대",
+      "lat": 37.493938,
+      "lon": 127.0146,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 33,
+      "station_no": 224,
+      "line": 2,
+      "name_en": "Seocho",
+      "name_kr": "서초",
+      "lat": 37.491807,
+      "lon": 127.007642,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 34,
+      "station_no": 225,
+      "line": 2,
+      "name_en": "Bangbae",
+      "name_kr": "방배",
+      "lat": 37.481443,
+      "lon": 126.997682,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 35,
+      "station_no": 226,
+      "line": 2,
+      "name_en": "Sadang",
+      "name_kr": "사당",
+      "lat": 37.476478,
+      "lon": 126.982546,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 36,
+      "station_no": 227,
+      "line": 2,
+      "name_en": "Nakseongdae (Ganggamchan)",
+      "name_kr": "낙성대",
+      "lat": 37.477029,
+      "lon": 126.963544,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 37,
+      "station_no": 228,
+      "line": 2,
+      "name_en": "Seoul Nat'l Univ. (Gwanak-gu Office)",
+      "name_kr": "서울대입구",
+      "lat": 37.481191,
+      "lon": 126.952747,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 38,
+      "station_no": 229,
+      "line": 2,
+      "name_en": "Bongcheon",
+      "name_kr": "봉천",
+      "lat": 37.482354,
+      "lon": 126.941985,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 39,
+      "station_no": 230,
+      "line": 2,
+      "name_en": "Sillim",
+      "name_kr": "신림",
+      "lat": 37.484223,
+      "lon": 126.929699,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 40,
+      "station_no": 231,
+      "line": 2,
+      "name_en": "Sindaebang",
+      "name_kr": "신대방",
+      "lat": 37.487597,
+      "lon": 126.91343,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 41,
+      "station_no": 232,
+      "line": 2,
+      "name_en": "Guro Digital Complex",
+      "name_kr": "구로디지털단지",
+      "lat": 37.485033,
+      "lon": 126.90259,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 42,
+      "station_no": 233,
+      "line": 2,
+      "name_en": "Daerim (Guro-gu Office)",
+      "name_kr": "대림(구로구청)",
+      "lat": 37.49328,
+      "lon": 126.894958,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 43,
+      "station_no": 234,
+      "line": 2,
+      "name_en": "Sindorim",
+      "name_kr": "신도림",
+      "lat": 37.508969,
+      "lon": 126.891238,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 44,
+      "station_no": 235,
+      "line": 2,
+      "name_en": "Mullae",
+      "name_kr": "문래",
+      "lat": 37.518408,
+      "lon": 126.894839,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 45,
+      "station_no": 236,
+      "line": 2,
+      "name_en": "Yeongdeungpo-gu Office",
+      "name_kr": "영등포구청",
+      "lat": 37.525315,
+      "lon": 126.896537,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 46,
+      "station_no": 237,
+      "line": 2,
+      "name_en": "Dangsan",
+      "name_kr": "당산",
+      "lat": 37.534127,
+      "lon": 126.902071,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 47,
+      "station_no": 238,
+      "line": 2,
+      "name_en": "Hapjeong",
+      "name_kr": "합정",
+      "lat": 37.550078,
+      "lon": 126.914638,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 48,
+      "station_no": 239,
+      "line": 2,
+      "name_en": "Hongik Univ.",
+      "name_kr": "홍대입구",
+      "lat": 37.556676,
+      "lon": 126.923464,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 49,
+      "station_no": 240,
+      "line": 2,
+      "name_en": "Sinchon",
+      "name_kr": "신촌",
+      "lat": 37.555179,
+      "lon": 126.936909,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 50,
+      "station_no": 241,
+      "line": 2,
+      "name_en": "Ewha Womans Univ.",
+      "name_kr": "이대",
+      "lat": 37.556792,
+      "lon": 126.945842,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 51,
+      "station_no": 242,
+      "line": 2,
+      "name_en": "Ahyeon",
+      "name_kr": "아현",
+      "lat": 37.557449,
+      "lon": 126.956134,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 52,
+      "station_no": 243,
+      "line": 2,
+      "name_en": "Chungjeongno (Kyonggi Univ.)",
+      "name_kr": "충정로",
+      "lat": 37.559359,
+      "lon": 126.963666,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 53,
+      "station_no": 244,
+      "line": 2,
+      "name_en": "Yongdap",
+      "name_kr": "용답",
+      "lat": 37.56209,
+      "lon": 127.050861,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 54,
+      "station_no": 245,
+      "line": 2,
+      "name_en": "Sindap",
+      "name_kr": "신답",
+      "lat": 37.569719,
+      "lon": 127.047127,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 55,
+      "station_no": 246,
+      "line": 2,
+      "name_en": "Sinseol-dong",
+      "name_kr": "신설동",
+      "lat": 37.574098,
+      "lon": 127.026335,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 56,
+      "station_no": 247,
+      "line": 2,
+      "name_en": "Dorimcheon",
+      "name_kr": "도림천",
+      "lat": 37.514499,
+      "lon": 126.882632,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 57,
+      "station_no": 248,
+      "line": 2,
+      "name_en": "Yangcheon-gu Office",
+      "name_kr": "양천구청",
+      "lat": 37.5123,
+      "lon": 126.865911,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 58,
+      "station_no": 249,
+      "line": 2,
+      "name_en": "Sinjeongnegeori",
+      "name_kr": "신정네거리",
+      "lat": 37.520024,
+      "lon": 126.853057,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 59,
+      "station_no": 250,
+      "line": 2,
+      "name_en": "Yongdu (Dongdaemun-gu Office)",
+      "name_kr": "용두",
+      "lat": 37.574074,
+      "lon": 127.038066,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 60,
+      "station_no": 309,
+      "line": 3,
+      "name_en": "Jichuk",
+      "name_kr": "지축",
+      "lat": 37.647934,
+      "lon": 126.914906,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 61,
+      "station_no": 310,
+      "line": 3,
+      "name_en": "Gupabal",
+      "name_kr": "구파발",
+      "lat": 37.636854,
+      "lon": 126.918772,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 62,
+      "station_no": 311,
+      "line": 3,
+      "name_en": "Yeonsinnae",
+      "name_kr": "연신내",
+      "lat": 37.619449,
+      "lon": 126.920858,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 63,
+      "station_no": 312,
+      "line": 3,
+      "name_en": "Bulgwang",
+      "name_kr": "불광",
+      "lat": 37.609881,
+      "lon": 126.930398,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 64,
+      "station_no": 313,
+      "line": 3,
+      "name_en": "Nokbeon",
+      "name_kr": "녹번",
+      "lat": 37.600943,
+      "lon": 126.935716,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 65,
+      "station_no": 314,
+      "line": 3,
+      "name_en": "Hongje",
+      "name_kr": "홍제",
+      "lat": 37.588674,
+      "lon": 126.944199,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 66,
+      "station_no": 315,
+      "line": 3,
+      "name_en": "Muakjae",
+      "name_kr": "무악재",
+      "lat": 37.582315,
+      "lon": 126.950308,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 67,
+      "station_no": 316,
+      "line": 3,
+      "name_en": "Dongnimmun",
+      "name_kr": "독립문",
+      "lat": 37.574513,
+      "lon": 126.95782,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 68,
+      "station_no": 317,
+      "line": 3,
+      "name_en": "Gyeongbokgung (Government Complex-Seoul)",
+      "name_kr": "경복궁",
+      "lat": 37.575758,
+      "lon": 126.973567,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 69,
+      "station_no": 318,
+      "line": 3,
+      "name_en": "Anguk",
+      "name_kr": "안국",
+      "lat": 37.576829,
+      "lon": 126.986227,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 70,
+      "station_no": 319,
+      "line": 3,
+      "name_en": "Jongno 3-ga",
+      "name_kr": "종로3가",
+      "lat": 37.572018,
+      "lon": 126.991692,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 71,
+      "station_no": 320,
+      "line": 3,
+      "name_en": "Euljiro 3-ga",
+      "name_kr": "을지로3가",
+      "lat": 37.566363,
+      "lon": 126.992588,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 72,
+      "station_no": 322,
+      "line": 3,
+      "name_en": "Dongguk Univ.",
+      "name_kr": "동대입구",
+      "lat": 37.55902,
+      "lon": 127.005766,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 73,
+      "station_no": 323,
+      "line": 3,
+      "name_en": "Yaksu",
+      "name_kr": "약수",
+      "lat": 37.55483,
+      "lon": 127.01055,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 74,
+      "station_no": 324,
+      "line": 3,
+      "name_en": "Geumho",
+      "name_kr": "금호",
+      "lat": 37.548015,
+      "lon": 127.01586,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 75,
+      "station_no": 325,
+      "line": 3,
+      "name_en": "Oksu",
+      "name_kr": "옥수",
+      "lat": 37.540876,
+      "lon": 127.017848,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 76,
+      "station_no": 326,
+      "line": 3,
+      "name_en": "Apgujeong",
+      "name_kr": "압구정",
+      "lat": 37.526136,
+      "lon": 127.02847,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 77,
+      "station_no": 327,
+      "line": 3,
+      "name_en": "Sinsa",
+      "name_kr": "신사",
+      "lat": 37.516171,
+      "lon": 127.019631,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 78,
+      "station_no": 328,
+      "line": 3,
+      "name_en": "Jamwon",
+      "name_kr": "잠원",
+      "lat": 37.512749,
+      "lon": 127.011089,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 79,
+      "station_no": 329,
+      "line": 3,
+      "name_en": "Express Bus Terminal",
+      "name_kr": "고속터미널",
+      "lat": 37.505038,
+      "lon": 127.004902,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 80,
+      "station_no": 330,
+      "line": 3,
+      "name_en": "Seoul Nat'l Univ. of Education (Court & Prosecutors' Office)",
+      "name_kr": "교대(법원·검찰청)",
+      "lat": 37.492881,
+      "lon": 127.013806,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 81,
+      "station_no": 331,
+      "line": 3,
+      "name_en": "Nambu Bus Terminal (Seoul Arts Center)",
+      "name_kr": "남부터미널(예술의전당)",
+      "lat": 37.484972,
+      "lon": 127.01629,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 82,
+      "station_no": 332,
+      "line": 3,
+      "name_en": "Yangjae (Seocho-gu Office)",
+      "name_kr": "양재",
+      "lat": 37.484543,
+      "lon": 127.034317,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 83,
+      "station_no": 333,
+      "line": 3,
+      "name_en": "Maebong",
+      "name_kr": "매봉",
+      "lat": 37.487043,
+      "lon": 127.046991,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 84,
+      "station_no": 334,
+      "line": 3,
+      "name_en": "Dogok",
+      "name_kr": "도곡",
+      "lat": 37.490884,
+      "lon": 127.055487,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 85,
+      "station_no": 335,
+      "line": 3,
+      "name_en": "Daechi",
+      "name_kr": "대치",
+      "lat": 37.49445,
+      "lon": 127.063219,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 86,
+      "station_no": 336,
+      "line": 3,
+      "name_en": "Hangnyeoul",
+      "name_kr": "학여울",
+      "lat": 37.49648,
+      "lon": 127.069913,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 87,
+      "station_no": 337,
+      "line": 3,
+      "name_en": "Daecheong",
+      "name_kr": "대청",
+      "lat": 37.493654,
+      "lon": 127.079506,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 88,
+      "station_no": 338,
+      "line": 3,
+      "name_en": "Irwon",
+      "name_kr": "일원",
+      "lat": 37.483768,
+      "lon": 127.084181,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 89,
+      "station_no": 339,
+      "line": 3,
+      "name_en": "Suseo",
+      "name_kr": "수서",
+      "lat": 37.487427,
+      "lon": 127.101971,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 90,
+      "station_no": 340,
+      "line": 3,
+      "name_en": "Garak Market",
+      "name_kr": "가락시장",
+      "lat": 37.492247,
+      "lon": 127.117704,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 91,
+      "station_no": 341,
+      "line": 3,
+      "name_en": "National Police Hospital",
+      "name_kr": "경찰병원",
+      "lat": 37.495309,
+      "lon": 127.123832,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 92,
+      "station_no": 342,
+      "line": 3,
+      "name_en": "Ogeum",
+      "name_kr": "오금",
+      "lat": 37.502142,
+      "lon": 127.128354,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 93,
+      "station_no": 409,
+      "line": 4,
+      "name_en": "Buramsan",
+      "name_kr": "불암산",
+      "lat": 37.669575,
+      "lon": 127.07844,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 94,
+      "station_no": 410,
+      "line": 4,
+      "name_en": "Sanggye",
+      "name_kr": "상계",
+      "lat": 37.659991,
+      "lon": 127.072674,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 95,
+      "station_no": 411,
+      "line": 4,
+      "name_en": "Nowon",
+      "name_kr": "노원",
+      "lat": 37.656124,
+      "lon": 127.062363,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 96,
+      "station_no": 412,
+      "line": 4,
+      "name_en": "Chang-dong",
+      "name_kr": "창동",
+      "lat": 37.652964,
+      "lon": 127.046659,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 97,
+      "station_no": 413,
+      "line": 4,
+      "name_en": "Ssangmun",
+      "name_kr": "쌍문",
+      "lat": 37.64842,
+      "lon": 127.034548,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 98,
+      "station_no": 414,
+      "line": 4,
+      "name_en": "Suyu (Gangbuk-gu Office)",
+      "name_kr": "수유(강북구청)",
+      "lat": 37.637989,
+      "lon": 127.025691,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 99,
+      "station_no": 415,
+      "line": 4,
+      "name_en": "Mia (Seoul Cyber Univ.)",
+      "name_kr": "미아",
+      "lat": 37.62543,
+      "lon": 127.026491,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 100,
+      "station_no": 416,
+      "line": 4,
+      "name_en": "Miasageori",
+      "name_kr": "미아사거리",
+      "lat": 37.613164,
+      "lon": 127.030074,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 101,
+      "station_no": 417,
+      "line": 4,
+      "name_en": "Gireum",
+      "name_kr": "길음",
+      "lat": 37.602421,
+      "lon": 127.024414,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 102,
+      "station_no": 418,
+      "line": 4,
+      "name_en": "Sungshin Women's Univ. (Donam)",
+      "name_kr": "성신여대입구",
+      "lat": 37.592665,
+      "lon": 127.016411,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 103,
+      "station_no": 419,
+      "line": 4,
+      "name_en": "Hansung Univ. (Samseongyo)",
+      "name_kr": "한성대입구(삼선교)",
+      "lat": 37.588201,
+      "lon": 127.005316,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 104,
+      "station_no": 420,
+      "line": 4,
+      "name_en": "Hyehwa",
+      "name_kr": "혜화(서울대학교병원)",
+      "lat": 37.582143,
+      "lon": 127.001931,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 105,
+      "station_no": 421,
+      "line": 4,
+      "name_en": "Dongdaemun",
+      "name_kr": "동대문",
+      "lat": 37.570756,
+      "lon": 127.009375,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 106,
+      "station_no": 422,
+      "line": 4,
+      "name_en": "Dongdaemun History & Culture Park (DDP)",
+      "name_kr": "동대문역사문화공원",
+      "lat": 37.565138,
+      "lon": 127.007805,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 107,
+      "station_no": 423,
+      "line": 4,
+      "name_en": "Chungmuro",
+      "name_kr": "충무로",
+      "lat": 37.561065,
+      "lon": 126.992603,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 108,
+      "station_no": 424,
+      "line": 4,
+      "name_en": "Myeong-dong",
+      "name_kr": "명동",
+      "lat": 37.560917,
+      "lon": 126.98629,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 109,
+      "station_no": 425,
+      "line": 4,
+      "name_en": "Hoehyeon (Namdaemun Market)",
+      "name_kr": "회현(남대문시장)",
+      "lat": 37.558761,
+      "lon": 126.978436,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 110,
+      "station_no": 426,
+      "line": 4,
+      "name_en": "Seoul Station",
+      "name_kr": "서울역",
+      "lat": 37.552576,
+      "lon": 126.972449,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 111,
+      "station_no": 427,
+      "line": 4,
+      "name_en": "Sookmyung Women's Univ. (Garwol)",
+      "name_kr": "숙대입구",
+      "lat": 37.545138,
+      "lon": 126.971921,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 112,
+      "station_no": 428,
+      "line": 4,
+      "name_en": "Samgakji (War Memorial of Korea)",
+      "name_kr": "삼각지",
+      "lat": 37.534458,
+      "lon": 126.972903,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 113,
+      "station_no": 429,
+      "line": 4,
+      "name_en": "Sinyongsan",
+      "name_kr": "신용산",
+      "lat": 37.529157,
+      "lon": 126.967807,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 114,
+      "station_no": 430,
+      "line": 4,
+      "name_en": "Ichon (National Museum of Korea)",
+      "name_kr": "이촌",
+      "lat": 37.522618,
+      "lon": 126.973612,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 115,
+      "station_no": 431,
+      "line": 4,
+      "name_en": "Dongjak (Seoul Nat'l Cemetery)",
+      "name_kr": "동작",
+      "lat": 37.502119,
+      "lon": 126.980829,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 116,
+      "station_no": 432,
+      "line": 4,
+      "name_en": "Chongshin Univ. (Isu)",
+      "name_kr": "총신대입구 (이수)",
+      "lat": 37.487026,
+      "lon": 126.982205,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 117,
+      "station_no": 433,
+      "line": 4,
+      "name_en": "Sadang",
+      "name_kr": "사당",
+      "lat": 37.476264,
+      "lon": 126.981585,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 118,
+      "station_no": 434,
+      "line": 4,
+      "name_en": "Namtaeryeong",
+      "name_kr": "남태령",
+      "lat": 37.463972,
+      "lon": 126.988918,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 119,
+      "station_no": 2511,
+      "line": 5,
+      "name_en": "Banghwa",
+      "name_kr": "방화",
+      "lat": 37.577404,
+      "lon": 126.812732,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 120,
+      "station_no": 2512,
+      "line": 5,
+      "name_en": "Gaehwasan",
+      "name_kr": "개화산",
+      "lat": 37.572873,
+      "lon": 126.808161,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 121,
+      "station_no": 2513,
+      "line": 5,
+      "name_en": "Gimpo Int'l Airport",
+      "name_kr": "김포공항",
+      "lat": 37.562116,
+      "lon": 126.801302,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 122,
+      "station_no": 2514,
+      "line": 5,
+      "name_en": "Songjeong",
+      "name_kr": "송정",
+      "lat": 37.561251,
+      "lon": 126.811996,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 123,
+      "station_no": 2515,
+      "line": 5,
+      "name_en": "Magok",
+      "name_kr": "마곡",
+      "lat": 37.560226,
+      "lon": 126.82474,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 124,
+      "station_no": 2516,
+      "line": 5,
+      "name_en": "Balsan",
+      "name_kr": "발산",
+      "lat": 37.558433,
+      "lon": 126.837458,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 125,
+      "station_no": 2517,
+      "line": 5,
+      "name_en": "Ujangsan",
+      "name_kr": "우장산",
+      "lat": 37.548867,
+      "lon": 126.836294,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 126,
+      "station_no": 2518,
+      "line": 5,
+      "name_en": "Hwagok",
+      "name_kr": "화곡",
+      "lat": 37.541695,
+      "lon": 126.840364,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 127,
+      "station_no": 2519,
+      "line": 5,
+      "name_en": "Kkachisan",
+      "name_kr": "까치산",
+      "lat": 37.532094,
+      "lon": 126.846498,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 128,
+      "station_no": 2520,
+      "line": 5,
+      "name_en": "Sinjeong (Eunhaengjeong)",
+      "name_kr": "신정",
+      "lat": 37.525024,
+      "lon": 126.855955,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 129,
+      "station_no": 2521,
+      "line": 5,
+      "name_en": "Mok-dong",
+      "name_kr": "목동",
+      "lat": 37.526104,
+      "lon": 126.864508,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 130,
+      "station_no": 2522,
+      "line": 5,
+      "name_en": "Omokgyo (Mokdong Stadium)",
+      "name_kr": "오목교",
+      "lat": 37.524532,
+      "lon": 126.875148,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 131,
+      "station_no": 2523,
+      "line": 5,
+      "name_en": "Yangpyeong",
+      "name_kr": "양평",
+      "lat": 37.525618,
+      "lon": 126.886115,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 132,
+      "station_no": 2524,
+      "line": 5,
+      "name_en": "Yeongdeungpo-gu Office",
+      "name_kr": "영등포구청",
+      "lat": 37.524018,
+      "lon": 126.896337,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 133,
+      "station_no": 2525,
+      "line": 5,
+      "name_en": "Yeongdeungpo Market",
+      "name_kr": "영등포시장",
+      "lat": 37.522693,
+      "lon": 126.905141,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 134,
+      "station_no": 2526,
+      "line": 5,
+      "name_en": "Singil",
+      "name_kr": "신길",
+      "lat": 37.517496,
+      "lon": 126.916607,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 135,
+      "station_no": 2527,
+      "line": 5,
+      "name_en": "Yeouido",
+      "name_kr": "여의도",
+      "lat": 37.521668,
+      "lon": 126.924302,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 136,
+      "station_no": 2528,
+      "line": 5,
+      "name_en": "Yeouinaru",
+      "name_kr": "여의나루",
+      "lat": 37.526853,
+      "lon": 126.932529,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 137,
+      "station_no": 2529,
+      "line": 5,
+      "name_en": "Mapo",
+      "name_kr": "마포",
+      "lat": 37.539637,
+      "lon": 126.945993,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 138,
+      "station_no": 2530,
+      "line": 5,
+      "name_en": "Gongdeok",
+      "name_kr": "공덕",
+      "lat": 37.5439,
+      "lon": 126.951012,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 139,
+      "station_no": 2531,
+      "line": 5,
+      "name_en": "Aeogae",
+      "name_kr": "애오개",
+      "lat": 37.553428,
+      "lon": 126.956698,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 140,
+      "station_no": 2532,
+      "line": 5,
+      "name_en": "Chungjeongno (Kyonggi Univ.)",
+      "name_kr": "충정로",
+      "lat": 37.559448,
+      "lon": 126.962173,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 141,
+      "station_no": 2533,
+      "line": 5,
+      "name_en": "Seodaemun",
+      "name_kr": "서대문",
+      "lat": 37.565795,
+      "lon": 126.966635,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 142,
+      "station_no": 2534,
+      "line": 5,
+      "name_en": "Gwanghwamun (Sejong Center for the Performing Arts)",
+      "name_kr": "광화문",
+      "lat": 37.571592,
+      "lon": 126.976913,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 143,
+      "station_no": 2535,
+      "line": 5,
+      "name_en": "Jongno 3-ga",
+      "name_kr": "종로3가",
+      "lat": 37.572527,
+      "lon": 126.990807,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 144,
+      "station_no": 2536,
+      "line": 5,
+      "name_en": "Euljiro 4-ga",
+      "name_kr": "을지로4가",
+      "lat": 37.566643,
+      "lon": 126.998169,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 145,
+      "station_no": 2537,
+      "line": 5,
+      "name_en": "Dongdaemun History & Culture Park (DDP)",
+      "name_kr": "동대문역사문화공원",
+      "lat": 37.565138,
+      "lon": 127.007805,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 146,
+      "station_no": 2538,
+      "line": 5,
+      "name_en": "Cheonggu",
+      "name_kr": "청구",
+      "lat": 37.560231,
+      "lon": 127.013778,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 147,
+      "station_no": 2539,
+      "line": 5,
+      "name_en": "Singeumho",
+      "name_kr": "신금호",
+      "lat": 37.554429,
+      "lon": 127.020248,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 148,
+      "station_no": 2540,
+      "line": 5,
+      "name_en": "Haengdang",
+      "name_kr": "행당",
+      "lat": 37.557606,
+      "lon": 127.029993,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 149,
+      "station_no": 2541,
+      "line": 5,
+      "name_en": "Wangsimni (Seongdong-gu Office)",
+      "name_kr": "왕십리",
+      "lat": 37.56181,
+      "lon": 127.036951,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 150,
+      "station_no": 2542,
+      "line": 5,
+      "name_en": "Majang",
+      "name_kr": "마장",
+      "lat": 37.566098,
+      "lon": 127.042881,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 151,
+      "station_no": 2543,
+      "line": 5,
+      "name_en": "Dapsimni",
+      "name_kr": "답십리",
+      "lat": 37.566814,
+      "lon": 127.052699,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 152,
+      "station_no": 2544,
+      "line": 5,
+      "name_en": "Janghanpyeong",
+      "name_kr": "장한평",
+      "lat": 37.561491,
+      "lon": 127.064567,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 153,
+      "station_no": 2545,
+      "line": 5,
+      "name_en": "Gunja (Neungdong)",
+      "name_kr": "군자",
+      "lat": 37.557245,
+      "lon": 127.079558,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 154,
+      "station_no": 2546,
+      "line": 5,
+      "name_en": "Achasan (Rear Entrance to Seoul Children's Grand Park)",
+      "name_kr": "아차산",
+      "lat": 37.551698,
+      "lon": 127.089795,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 155,
+      "station_no": 2547,
+      "line": 5,
+      "name_en": "Gwangnaru (Presbyterian Univ. & Theological Seminary)",
+      "name_kr": "광나루",
+      "lat": 37.545301,
+      "lon": 127.103527,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 156,
+      "station_no": 2548,
+      "line": 5,
+      "name_en": "Cheonho (Pungnaptoseong)",
+      "name_kr": "천호",
+      "lat": 37.538572,
+      "lon": 127.123411,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 157,
+      "station_no": 2549,
+      "line": 5,
+      "name_en": "Gangdong",
+      "name_kr": "강동",
+      "lat": 37.535797,
+      "lon": 127.132595,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 158,
+      "station_no": 2550,
+      "line": 5,
+      "name_en": "Gil-dong",
+      "name_kr": "길동",
+      "lat": 37.538368,
+      "lon": 127.140205,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 159,
+      "station_no": 2551,
+      "line": 5,
+      "name_en": "Gubeundari (Gangdong Community Center)",
+      "name_kr": "굽은다리",
+      "lat": 37.545637,
+      "lon": 127.142962,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 160,
+      "station_no": 2552,
+      "line": 5,
+      "name_en": "Myeongil",
+      "name_kr": "명일",
+      "lat": 37.551953,
+      "lon": 127.144085,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 161,
+      "station_no": 2553,
+      "line": 5,
+      "name_en": "Godeok",
+      "name_kr": "고덕",
+      "lat": 37.554957,
+      "lon": 127.153795,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 162,
+      "station_no": 2554,
+      "line": 5,
+      "name_en": "Sangil-dong",
+      "name_kr": "상일동",
+      "lat": 37.556758,
+      "lon": 127.16651,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 163,
+      "station_no": 2555,
+      "line": 5,
+      "name_en": "Dunchon-dong",
+      "name_kr": "둔촌동",
+      "lat": 37.527802,
+      "lon": 127.136243,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 164,
+      "station_no": 2556,
+      "line": 5,
+      "name_en": "Olympic Park (Korea Nat'l Sport Univ.)",
+      "name_kr": "올림픽공원",
+      "lat": 37.516148,
+      "lon": 127.13093,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 165,
+      "station_no": 2557,
+      "line": 5,
+      "name_en": "Bangi",
+      "name_kr": "방이",
+      "lat": 37.508643,
+      "lon": 127.126039,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 166,
+      "station_no": 2558,
+      "line": 5,
+      "name_en": "Ogeum",
+      "name_kr": "오금",
+      "lat": 37.502196,
+      "lon": 127.127801,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 167,
+      "station_no": 2559,
+      "line": 5,
+      "name_en": "Gaerong",
+      "name_kr": "개롱",
+      "lat": 37.498075,
+      "lon": 127.134843,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 168,
+      "station_no": 2560,
+      "line": 5,
+      "name_en": "Geoyeo",
+      "name_kr": "거여",
+      "lat": 37.493345,
+      "lon": 127.143771,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 169,
+      "station_no": 2561,
+      "line": 5,
+      "name_en": "Macheon",
+      "name_kr": "마천",
+      "lat": 37.494956,
+      "lon": 127.152787,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 170,
+      "station_no": 2611,
+      "line": 6,
+      "name_en": "Eungam",
+      "name_kr": "응암",
+      "lat": 37.59843,
+      "lon": 126.915528,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 171,
+      "station_no": 2612,
+      "line": 6,
+      "name_en": "Yeokchon",
+      "name_kr": "역촌",
+      "lat": 37.606073,
+      "lon": 126.922756,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 172,
+      "station_no": 2613,
+      "line": 6,
+      "name_en": "Bulgwang",
+      "name_kr": "불광",
+      "lat": 37.610881,
+      "lon": 126.929631,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 173,
+      "station_no": 2614,
+      "line": 6,
+      "name_en": "Dokbawi",
+      "name_kr": "독바위",
+      "lat": 37.618337,
+      "lon": 126.933021,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 174,
+      "station_no": 2616,
+      "line": 6,
+      "name_en": "Gusan",
+      "name_kr": "구산",
+      "lat": 37.61125,
+      "lon": 126.917219,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 175,
+      "station_no": 2617,
+      "line": 6,
+      "name_en": "Saejeol (Sinsa)",
+      "name_kr": "새절",
+      "lat": 37.591087,
+      "lon": 126.91348,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 176,
+      "station_no": 2618,
+      "line": 6,
+      "name_en": "Jeungsan (Myongji Univ.)",
+      "name_kr": "증산",
+      "lat": 37.584144,
+      "lon": 126.909912,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 177,
+      "station_no": 2619,
+      "line": 6,
+      "name_en": "Digital Media City",
+      "name_kr": "디지털미디어시티",
+      "lat": 37.576189,
+      "lon": 126.901456,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 178,
+      "station_no": 2620,
+      "line": 6,
+      "name_en": "World Cup Stadium (Seongsan)",
+      "name_kr": "월드컵경기장",
+      "lat": 37.570192,
+      "lon": 126.899318,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 179,
+      "station_no": 2621,
+      "line": 6,
+      "name_en": "Mapo-gu Office",
+      "name_kr": "마포구청",
+      "lat": 37.563559,
+      "lon": 126.903364,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 180,
+      "station_no": 2622,
+      "line": 6,
+      "name_en": "Mangwon",
+      "name_kr": "망원",
+      "lat": 37.556025,
+      "lon": 126.910128,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 181,
+      "station_no": 2623,
+      "line": 6,
+      "name_en": "Hapjeong",
+      "name_kr": "합정",
+      "lat": 37.549356,
+      "lon": 126.913656,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 182,
+      "station_no": 2624,
+      "line": 6,
+      "name_en": "Sangsu",
+      "name_kr": "상수",
+      "lat": 37.547758,
+      "lon": 126.922892,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 183,
+      "station_no": 2625,
+      "line": 6,
+      "name_en": "Gwangheungchang (Seogang)",
+      "name_kr": "광흥창",
+      "lat": 37.547472,
+      "lon": 126.931961,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 184,
+      "station_no": 2626,
+      "line": 6,
+      "name_en": "Daeheung (Sogang Univ.)",
+      "name_kr": "대흥",
+      "lat": 37.547699,
+      "lon": 126.942345,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 185,
+      "station_no": 2627,
+      "line": 6,
+      "name_en": "Gongdeok",
+      "name_kr": "공덕",
+      "lat": 37.5439,
+      "lon": 126.951012,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 186,
+      "station_no": 2628,
+      "line": 6,
+      "name_en": "Hyochang Park",
+      "name_kr": "효창공원앞",
+      "lat": 37.539341,
+      "lon": 126.961332,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 187,
+      "station_no": 2629,
+      "line": 6,
+      "name_en": "Samgakji (War Memorial of Korea)",
+      "name_kr": "삼각지",
+      "lat": 37.535591,
+      "lon": 126.973899,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 188,
+      "station_no": 2630,
+      "line": 6,
+      "name_en": "Noksapyeong (Yongsan-gu Office)",
+      "name_kr": "녹사평",
+      "lat": 37.53492,
+      "lon": 126.986577,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 189,
+      "station_no": 2631,
+      "line": 6,
+      "name_en": "Itaewon",
+      "name_kr": "이태원",
+      "lat": 37.534503,
+      "lon": 126.994371,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 190,
+      "station_no": 2632,
+      "line": 6,
+      "name_en": "Hangangjin",
+      "name_kr": "한강진",
+      "lat": 37.539796,
+      "lon": 127.001751,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 191,
+      "station_no": 2633,
+      "line": 6,
+      "name_en": "Beotigogae",
+      "name_kr": "버티고개",
+      "lat": 37.548232,
+      "lon": 127.006588,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 192,
+      "station_no": 2634,
+      "line": 6,
+      "name_en": "Yaksu",
+      "name_kr": "약수",
+      "lat": 37.55475,
+      "lon": 127.010623,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 193,
+      "station_no": 2635,
+      "line": 6,
+      "name_en": "Cheonggu",
+      "name_kr": "청구",
+      "lat": 37.560231,
+      "lon": 127.013778,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 194,
+      "station_no": 2636,
+      "line": 6,
+      "name_en": "Sindang",
+      "name_kr": "신당",
+      "lat": 37.565778,
+      "lon": 127.017939,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 195,
+      "station_no": 2637,
+      "line": 6,
+      "name_en": "Dongmyo",
+      "name_kr": "동묘앞",
+      "lat": 37.571413,
+      "lon": 127.015803,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 196,
+      "station_no": 2638,
+      "line": 6,
+      "name_en": "Changsin",
+      "name_kr": "창신",
+      "lat": 37.579804,
+      "lon": 127.015247,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 197,
+      "station_no": 2639,
+      "line": 6,
+      "name_en": "Bomun",
+      "name_kr": "보문",
+      "lat": 37.585262,
+      "lon": 127.019333,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 198,
+      "station_no": 2640,
+      "line": 6,
+      "name_en": "Anam (Korea Univ. Hospital)",
+      "name_kr": "안암",
+      "lat": 37.586269,
+      "lon": 127.029278,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 199,
+      "station_no": 2641,
+      "line": 6,
+      "name_en": "Korea Univ. (Jongam)",
+      "name_kr": "고려대",
+      "lat": 37.58975,
+      "lon": 127.035936,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 200,
+      "station_no": 2642,
+      "line": 6,
+      "name_en": "Wolgok (Dongduk Women's Univ.)",
+      "name_kr": "월곡",
+      "lat": 37.60192,
+      "lon": 127.041455,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 201,
+      "station_no": 2643,
+      "line": 6,
+      "name_en": "Sangwolgok (KIST)",
+      "name_kr": "상월곡",
+      "lat": 37.606238,
+      "lon": 127.048272,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 202,
+      "station_no": 2644,
+      "line": 6,
+      "name_en": "Dolgoji",
+      "name_kr": "돌곶이",
+      "lat": 37.610566,
+      "lon": 127.056493,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 203,
+      "station_no": 2645,
+      "line": 6,
+      "name_en": "Seokgye",
+      "name_kr": "석계",
+      "lat": 37.614808,
+      "lon": 127.065839,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 204,
+      "station_no": 2646,
+      "line": 6,
+      "name_en": "Taereung",
+      "name_kr": "태릉입구",
+      "lat": 37.617692,
+      "lon": 127.075672,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 205,
+      "station_no": 2647,
+      "line": 6,
+      "name_en": "Hwarangdae (Seoul Women's Univ.)",
+      "name_kr": "화랑대",
+      "lat": 37.619784,
+      "lon": 127.083712,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 206,
+      "station_no": 2648,
+      "line": 6,
+      "name_en": "Bonghwasan (Seoul Medical Center)",
+      "name_kr": "봉화산",
+      "lat": 37.617393,
+      "lon": 127.091075,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 207,
+      "station_no": 2711,
+      "line": 7,
+      "name_en": "Jangam",
+      "name_kr": "장암",
+      "lat": 37.70018,
+      "lon": 127.053075,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 208,
+      "station_no": 2712,
+      "line": 7,
+      "name_en": "Dobongsan",
+      "name_kr": "도봉산",
+      "lat": 37.688807,
+      "lon": 127.04674,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 209,
+      "station_no": 2713,
+      "line": 7,
+      "name_en": "Suraksan",
+      "name_kr": "수락산",
+      "lat": 37.677835,
+      "lon": 127.055335,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 210,
+      "station_no": 2714,
+      "line": 7,
+      "name_en": "Madeul",
+      "name_kr": "마들",
+      "lat": 37.665038,
+      "lon": 127.057721,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 211,
+      "station_no": 2715,
+      "line": 7,
+      "name_en": "Nowon",
+      "name_kr": "노원",
+      "lat": 37.655478,
+      "lon": 127.061987,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 212,
+      "station_no": 2716,
+      "line": 7,
+      "name_en": "Junggye",
+      "name_kr": "중계",
+      "lat": 37.645537,
+      "lon": 127.063873,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 213,
+      "station_no": 2717,
+      "line": 7,
+      "name_en": "Hagye",
+      "name_kr": "하계",
+      "lat": 37.636018,
+      "lon": 127.068252,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 214,
+      "station_no": 2718,
+      "line": 7,
+      "name_en": "Gongneung (Seoul Nat'l Univ. of Science & Tech.)",
+      "name_kr": "공릉",
+      "lat": 37.625636,
+      "lon": 127.073044,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 215,
+      "station_no": 2719,
+      "line": 7,
+      "name_en": "Taereung",
+      "name_kr": "태릉입구",
+      "lat": 37.617692,
+      "lon": 127.075672,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 216,
+      "station_no": 2720,
+      "line": 7,
+      "name_en": "Meokgol",
+      "name_kr": "먹골",
+      "lat": 37.611442,
+      "lon": 127.077652,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 217,
+      "station_no": 2721,
+      "line": 7,
+      "name_en": "Junghwa",
+      "name_kr": "중화",
+      "lat": 37.601627,
+      "lon": 127.079517,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 218,
+      "station_no": 2722,
+      "line": 7,
+      "name_en": "Sangbong",
+      "name_kr": "상봉",
+      "lat": 37.596083,
+      "lon": 127.085592,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 219,
+      "station_no": 2723,
+      "line": 7,
+      "name_en": "Myeonmok",
+      "name_kr": "면목",
+      "lat": 37.5884,
+      "lon": 127.087604,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 220,
+      "station_no": 2724,
+      "line": 7,
+      "name_en": "Sagajeong",
+      "name_kr": "사가정",
+      "lat": 37.580697,
+      "lon": 127.088411,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 221,
+      "station_no": 2725,
+      "line": 7,
+      "name_en": "Yongmasan (Yongma Falls Park)",
+      "name_kr": "용마산",
+      "lat": 37.573993,
+      "lon": 127.08658,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 222,
+      "station_no": 2726,
+      "line": 7,
+      "name_en": "Junggok",
+      "name_kr": "중곡",
+      "lat": 37.566305,
+      "lon": 127.084515,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 223,
+      "station_no": 2727,
+      "line": 7,
+      "name_en": "Gunja (Neungdong)",
+      "name_kr": "군자",
+      "lat": 37.557245,
+      "lon": 127.079558,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 224,
+      "station_no": 2728,
+      "line": 7,
+      "name_en": "Children's Grand Park (Sejong Univ.)",
+      "name_kr": "어린이대공원",
+      "lat": 37.5476,
+      "lon": 127.074392,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 225,
+      "station_no": 2729,
+      "line": 7,
+      "name_en": "Konkuk Univ.",
+      "name_kr": "건대입구",
+      "lat": 37.540145,
+      "lon": 127.070711,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 226,
+      "station_no": 2730,
+      "line": 7,
+      "name_en": "Jayang (Ttukseom Hangang Park)",
+      "name_kr": "자양",
+      "lat": 37.53087,
+      "lon": 127.066407,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 227,
+      "station_no": 2731,
+      "line": 7,
+      "name_en": "Cheongdam",
+      "name_kr": "청담",
+      "lat": 37.519091,
+      "lon": 127.051678,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 228,
+      "station_no": 2732,
+      "line": 7,
+      "name_en": "Gangnam-gu Office",
+      "name_kr": "강남구청",
+      "lat": 37.517196,
+      "lon": 127.041303,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 229,
+      "station_no": 2733,
+      "line": 7,
+      "name_en": "Hak-dong",
+      "name_kr": "학동",
+      "lat": 37.513957,
+      "lon": 127.03075,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 230,
+      "station_no": 2734,
+      "line": 7,
+      "name_en": "Nonhyeon",
+      "name_kr": "논현",
+      "lat": 37.511131,
+      "lon": 127.021552,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 231,
+      "station_no": 2735,
+      "line": 7,
+      "name_en": "Banpo",
+      "name_kr": "반포",
+      "lat": 37.508175,
+      "lon": 127.011635,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 232,
+      "station_no": 2736,
+      "line": 7,
+      "name_en": "Express Bus Terminal",
+      "name_kr": "고속터미널",
+      "lat": 37.503833,
+      "lon": 127.005308,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 233,
+      "station_no": 2737,
+      "line": 7,
+      "name_en": "Naebang",
+      "name_kr": "내방",
+      "lat": 37.487238,
+      "lon": 126.992117,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 234,
+      "station_no": 2738,
+      "line": 7,
+      "name_en": "Isu",
+      "name_kr": "이수",
+      "lat": 37.485338,
+      "lon": 126.981957,
+      "coord_source": "stop_same_line_kr"
+    },
+    {
+      "node_idx": 235,
+      "station_no": 2739,
+      "line": 7,
+      "name_en": "Namseong",
+      "name_kr": "남성",
+      "lat": 37.484355,
+      "lon": 126.971894,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 236,
+      "station_no": 2740,
+      "line": 7,
+      "name_en": "Soongsil Univ. (Salpijae)",
+      "name_kr": "숭실대입구",
+      "lat": 37.495686,
+      "lon": 126.954133,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 237,
+      "station_no": 2741,
+      "line": 7,
+      "name_en": "Sangdo",
+      "name_kr": "상도",
+      "lat": 37.503216,
+      "lon": 126.947673,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 238,
+      "station_no": 2742,
+      "line": 7,
+      "name_en": "Jangseungbaegi",
+      "name_kr": "장승배기",
+      "lat": 37.505017,
+      "lon": 126.939279,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 239,
+      "station_no": 2743,
+      "line": 7,
+      "name_en": "Sindaebangsamgeori",
+      "name_kr": "신대방삼거리",
+      "lat": 37.499706,
+      "lon": 126.928225,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 240,
+      "station_no": 2744,
+      "line": 7,
+      "name_en": "Boramae",
+      "name_kr": "보라매",
+      "lat": 37.499928,
+      "lon": 126.920376,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 241,
+      "station_no": 2745,
+      "line": 7,
+      "name_en": "Sinpung",
+      "name_kr": "신풍",
+      "lat": 37.500167,
+      "lon": 126.908875,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 242,
+      "station_no": 2746,
+      "line": 7,
+      "name_en": "Daerim (Guro-gu Office)",
+      "name_kr": "대림",
+      "lat": 37.493437,
+      "lon": 126.894932,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 243,
+      "station_no": 2747,
+      "line": 7,
+      "name_en": "Namguro",
+      "name_kr": "남구로",
+      "lat": 37.485361,
+      "lon": 126.886665,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 244,
+      "station_no": 2748,
+      "line": 7,
+      "name_en": "Gasan Digital Complex",
+      "name_kr": "가산디지털단지",
+      "lat": 37.481024,
+      "lon": 126.882748,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 245,
+      "station_no": 2749,
+      "line": 7,
+      "name_en": "Cheolsan",
+      "name_kr": "철산",
+      "lat": 37.476059,
+      "lon": 126.867763,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 246,
+      "station_no": 2750,
+      "line": 7,
+      "name_en": "Gwangmyeongsageori",
+      "name_kr": "광명사거리",
+      "lat": 37.479421,
+      "lon": 126.85446,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 247,
+      "station_no": 2751,
+      "line": 7,
+      "name_en": "Cheonwang",
+      "name_kr": "천왕",
+      "lat": 37.486367,
+      "lon": 126.838922,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 248,
+      "station_no": 2752,
+      "line": 7,
+      "name_en": "Onsu (Sungkonghoe Univ.)",
+      "name_kr": "온수",
+      "lat": 37.492198,
+      "lon": 126.8232,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 249,
+      "station_no": 2811,
+      "line": 8,
+      "name_en": "Amsa",
+      "name_kr": "암사",
+      "lat": 37.549003,
+      "lon": 127.127075,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 250,
+      "station_no": 2812,
+      "line": 8,
+      "name_en": "Cheonho (Pungnaptoseong)",
+      "name_kr": "천호",
+      "lat": 37.538074,
+      "lon": 127.123204,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 251,
+      "station_no": 2813,
+      "line": 8,
+      "name_en": "Gangdong-gu Office",
+      "name_kr": "강동구청",
+      "lat": 37.530682,
+      "lon": 127.120598,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 252,
+      "station_no": 2814,
+      "line": 8,
+      "name_en": "Mongchontoseong (World Peace Gate)",
+      "name_kr": "몽촌토성",
+      "lat": 37.51755,
+      "lon": 127.11265,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 253,
+      "station_no": 2815,
+      "line": 8,
+      "name_en": "Jamsil (Songpa-gu Office)",
+      "name_kr": "잠실",
+      "lat": 37.513217,
+      "lon": 127.100137,
+      "coord_source": "station_en"
+    },
+    {
+      "node_idx": 254,
+      "station_no": 2816,
+      "line": 8,
+      "name_en": "Seokchon",
+      "name_kr": "석촌",
+      "lat": 37.505304,
+      "lon": 127.107093,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 255,
+      "station_no": 2817,
+      "line": 8,
+      "name_en": "Songpa",
+      "name_kr": "송파",
+      "lat": 37.499621,
+      "lon": 127.112251,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 256,
+      "station_no": 2818,
+      "line": 8,
+      "name_en": "Garak Market",
+      "name_kr": "가락시장",
+      "lat": 37.493186,
+      "lon": 127.118148,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 257,
+      "station_no": 2819,
+      "line": 8,
+      "name_en": "Munjeong",
+      "name_kr": "문정",
+      "lat": 37.48585,
+      "lon": 127.122484,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 258,
+      "station_no": 2820,
+      "line": 8,
+      "name_en": "Jangji",
+      "name_kr": "장지",
+      "lat": 37.478893,
+      "lon": 127.126037,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 259,
+      "station_no": 2821,
+      "line": 8,
+      "name_en": "Bokjeong",
+      "name_kr": "복정",
+      "lat": 37.470157,
+      "lon": 127.12661,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 260,
+      "station_no": 2822,
+      "line": 8,
+      "name_en": "Sanseong",
+      "name_kr": "산성",
+      "lat": 37.456848,
+      "lon": 127.149908,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 261,
+      "station_no": 2823,
+      "line": 8,
+      "name_en": "Namhansanseong (Seongnam Court & Prosecutors' Office)",
+      "name_kr": "남한산성입구",
+      "lat": 37.451584,
+      "lon": 127.159804,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 262,
+      "station_no": 2824,
+      "line": 8,
+      "name_en": "Dandaeogeori",
+      "name_kr": "단대오거리",
+      "lat": 37.445093,
+      "lon": 127.156755,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 263,
+      "station_no": 2825,
+      "line": 8,
+      "name_en": "Sinheung",
+      "name_kr": "신흥",
+      "lat": 37.441014,
+      "lon": 127.147625,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 264,
+      "station_no": 2826,
+      "line": 8,
+      "name_en": "Sujin",
+      "name_kr": "수진",
+      "lat": 37.437457,
+      "lon": 127.140665,
+      "coord_source": "stop_same_line_en"
+    },
+    {
+      "node_idx": 265,
+      "station_no": 2827,
+      "line": 8,
+      "name_en": "Moran",
+      "name_kr": "모란",
+      "lat": 37.434034,
+      "lon": 127.130316,
+      "coord_source": "stop_same_line_en"
+    }
+  ]
+}

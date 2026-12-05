@@ -1,0 +1,267 @@
+﻿node_idx,station_no,line,name_en,name_kr,lat,lon,coord_source
+0,150,1,Seoul Station,서울역,37.557248,126.972668,stop_same_line_kr
+1,151,1,City Hall,시청,37.566311,126.977135,stop_same_line_en
+2,152,1,Jonggak,종각,37.570203,126.98424,stop_same_line_en
+3,153,1,Jongno 3-ga,종로3가,37.570499,126.993332,stop_same_line_en
+4,154,1,Jongno 5-ga,종로5가,37.571033,127.003071,stop_same_line_en
+5,155,1,Dongdaemun,동대문,37.572044,127.012156,stop_same_line_en
+6,156,1,Sinseol-dong,신설동,37.576334,127.025512,stop_same_line_en
+7,157,1,Jegi-dong,제기동,37.578263,127.035911,stop_same_line_en
+8,158,1,Cheongnyangni (Univ. of Seoul),청량리,37.58061,127.046164,stop_same_line_en
+9,159,1,Dongmyo,동묘앞,37.573755,127.01813,stop_same_line_kr
+10,201,2,City Hall,시청,37.563091,126.973964,stop_same_line_en
+11,202,2,Euljiro 1-ga,을지로입구,37.565978,126.982607,stop_same_line_en
+12,203,2,Euljiro 3-ga,을지로3가,37.566307,126.991197,stop_same_line_en
+13,204,2,Euljiro 4-ga,을지로4가,37.566665,126.998,stop_same_line_en
+14,205,2,Dongdaemun History & Culture Park (DDP),동대문역사문화공원,37.565138,127.007805,station_en
+15,206,2,Sindang,신당,37.565652,127.019814,stop_same_line_en
+16,207,2,Sangwangsimni,상왕십리,37.564425,127.029212,stop_same_line_en
+17,208,2,Wangsimni (Seongdong-gu Office),왕십리,37.561222,127.037136,stop_same_line_en
+18,209,2,Hanyang Univ.,한양대,37.555727,127.043684,stop_same_line_en
+19,210,2,Ttukseom,뚝섬,37.547587,127.046397,stop_same_line_en
+20,211,2,Seongsu,성수,37.544537,127.056084,stop_same_line_en
+21,212,2,Konkuk Univ.,건대입구,37.540788,127.068171,stop_same_line_en
+22,213,2,Guui (Gwangjin-gu Office),구의,37.536898,127.085103,stop_same_line_en
+23,214,2,Gangbyeon (Dong Seoul Bus Terminal),강변,37.534329,127.095259,stop_same_line_en
+24,215,2,Jamsillaru,잠실나루,37.519884,127.104304,stop_same_line_en
+25,216,2,Jamsil (Songpa-gu Office),잠실,37.513691,127.101667,stop_same_line_en
+26,217,2,Jamsilsaenae,잠실새내,37.511548,127.086433,stop_same_line_en
+27,218,2,Sports Complex,종합운동장,37.511284,127.07532,stop_same_line_en
+28,219,2,Samseong (World Trade Center Seoul),삼성,37.509107,127.064248,stop_same_line_en
+29,220,2,Seolleung,선릉,37.50444,127.048909,stop_same_line_en
+30,221,2,Yeoksam,역삼,37.50079,127.036916,stop_same_line_en
+31,222,2,Gangnam,강남,37.4979,127.027608,stop_same_line_en
+32,223,2,Seoul Nat'l Univ. of Education (Court & Prosecutors' Office),교대,37.493938,127.0146,stop_same_line_en
+33,224,2,Seocho,서초,37.491807,127.007642,stop_same_line_en
+34,225,2,Bangbae,방배,37.481443,126.997682,stop_same_line_en
+35,226,2,Sadang,사당,37.476478,126.982546,stop_same_line_en
+36,227,2,Nakseongdae (Ganggamchan),낙성대,37.477029,126.963544,stop_same_line_en
+37,228,2,Seoul Nat'l Univ. (Gwanak-gu Office),서울대입구,37.481191,126.952747,stop_same_line_en
+38,229,2,Bongcheon,봉천,37.482354,126.941985,stop_same_line_en
+39,230,2,Sillim,신림,37.484223,126.929699,stop_same_line_en
+40,231,2,Sindaebang,신대방,37.487597,126.91343,stop_same_line_en
+41,232,2,Guro Digital Complex,구로디지털단지,37.485033,126.90259,stop_same_line_en
+42,233,2,Daerim (Guro-gu Office),대림(구로구청),37.49328,126.894958,stop_same_line_en
+43,234,2,Sindorim,신도림,37.508969,126.891238,stop_same_line_en
+44,235,2,Mullae,문래,37.518408,126.894839,stop_same_line_en
+45,236,2,Yeongdeungpo-gu Office,영등포구청,37.525315,126.896537,stop_same_line_en
+46,237,2,Dangsan,당산,37.534127,126.902071,stop_same_line_en
+47,238,2,Hapjeong,합정,37.550078,126.914638,stop_same_line_en
+48,239,2,Hongik Univ.,홍대입구,37.556676,126.923464,stop_same_line_en
+49,240,2,Sinchon,신촌,37.555179,126.936909,stop_same_line_en
+50,241,2,Ewha Womans Univ.,이대,37.556792,126.945842,stop_same_line_en
+51,242,2,Ahyeon,아현,37.557449,126.956134,stop_same_line_en
+52,243,2,Chungjeongno (Kyonggi Univ.),충정로,37.559359,126.963666,stop_same_line_en
+53,244,2,Yongdap,용답,37.56209,127.050861,station_en
+54,245,2,Sindap,신답,37.569719,127.047127,station_en
+55,246,2,Sinseol-dong,신설동,37.574098,127.026335,stop_same_line_en
+56,247,2,Dorimcheon,도림천,37.514499,126.882632,stop_same_line_en
+57,248,2,Yangcheon-gu Office,양천구청,37.5123,126.865911,stop_same_line_en
+58,249,2,Sinjeongnegeori,신정네거리,37.520024,126.853057,stop_same_line_en
+59,250,2,Yongdu (Dongdaemun-gu Office),용두,37.574074,127.038066,station_en
+60,309,3,Jichuk,지축,37.647934,126.914906,stop_same_line_en
+61,310,3,Gupabal,구파발,37.636854,126.918772,stop_same_line_en
+62,311,3,Yeonsinnae,연신내,37.619449,126.920858,stop_same_line_en
+63,312,3,Bulgwang,불광,37.609881,126.930398,stop_same_line_en
+64,313,3,Nokbeon,녹번,37.600943,126.935716,stop_same_line_en
+65,314,3,Hongje,홍제,37.588674,126.944199,stop_same_line_en
+66,315,3,Muakjae,무악재,37.582315,126.950308,stop_same_line_en
+67,316,3,Dongnimmun,독립문,37.574513,126.95782,stop_same_line_en
+68,317,3,Gyeongbokgung (Government Complex-Seoul),경복궁,37.575758,126.973567,stop_same_line_en
+69,318,3,Anguk,안국,37.576829,126.986227,stop_same_line_en
+70,319,3,Jongno 3-ga,종로3가,37.572018,126.991692,stop_same_line_en
+71,320,3,Euljiro 3-ga,을지로3가,37.566363,126.992588,stop_same_line_en
+72,322,3,Dongguk Univ.,동대입구,37.55902,127.005766,stop_same_line_en
+73,323,3,Yaksu,약수,37.55483,127.01055,stop_same_line_en
+74,324,3,Geumho,금호,37.548015,127.01586,stop_same_line_en
+75,325,3,Oksu,옥수,37.540876,127.017848,stop_same_line_en
+76,326,3,Apgujeong,압구정,37.526136,127.02847,stop_same_line_en
+77,327,3,Sinsa,신사,37.516171,127.019631,stop_same_line_en
+78,328,3,Jamwon,잠원,37.512749,127.011089,stop_same_line_en
+79,329,3,Express Bus Terminal,고속터미널,37.505038,127.004902,stop_same_line_en
+80,330,3,Seoul Nat'l Univ. of Education (Court & Prosecutors' Office),교대(법원·검찰청),37.492881,127.013806,stop_same_line_en
+81,331,3,Nambu Bus Terminal (Seoul Arts Center),남부터미널(예술의전당),37.484972,127.01629,stop_same_line_en
+82,332,3,Yangjae (Seocho-gu Office),양재,37.484543,127.034317,stop_same_line_en
+83,333,3,Maebong,매봉,37.487043,127.046991,stop_same_line_en
+84,334,3,Dogok,도곡,37.490884,127.055487,stop_same_line_en
+85,335,3,Daechi,대치,37.49445,127.063219,stop_same_line_en
+86,336,3,Hangnyeoul,학여울,37.49648,127.069913,stop_same_line_en
+87,337,3,Daecheong,대청,37.493654,127.079506,stop_same_line_en
+88,338,3,Irwon,일원,37.483768,127.084181,stop_same_line_en
+89,339,3,Suseo,수서,37.487427,127.101971,stop_same_line_en
+90,340,3,Garak Market,가락시장,37.492247,127.117704,stop_same_line_en
+91,341,3,National Police Hospital,경찰병원,37.495309,127.123832,stop_same_line_en
+92,342,3,Ogeum,오금,37.502142,127.128354,stop_same_line_en
+93,409,4,Buramsan,불암산,37.669575,127.07844,stop_same_line_kr
+94,410,4,Sanggye,상계,37.659991,127.072674,stop_same_line_en
+95,411,4,Nowon,노원,37.656124,127.062363,stop_same_line_en
+96,412,4,Chang-dong,창동,37.652964,127.046659,stop_same_line_en
+97,413,4,Ssangmun,쌍문,37.64842,127.034548,stop_same_line_en
+98,414,4,Suyu (Gangbuk-gu Office),수유(강북구청),37.637989,127.025691,stop_same_line_en
+99,415,4,Mia (Seoul Cyber Univ.),미아,37.62543,127.026491,stop_same_line_en
+100,416,4,Miasageori,미아사거리,37.613164,127.030074,stop_same_line_en
+101,417,4,Gireum,길음,37.602421,127.024414,stop_same_line_en
+102,418,4,Sungshin Women's Univ. (Donam),성신여대입구,37.592665,127.016411,stop_same_line_en
+103,419,4,Hansung Univ. (Samseongyo),한성대입구(삼선교),37.588201,127.005316,stop_same_line_en
+104,420,4,Hyehwa,혜화(서울대학교병원),37.582143,127.001931,stop_same_line_en
+105,421,4,Dongdaemun,동대문,37.570756,127.009375,stop_same_line_en
+106,422,4,Dongdaemun History & Culture Park (DDP),동대문역사문화공원,37.565138,127.007805,station_en
+107,423,4,Chungmuro,충무로,37.561065,126.992603,stop_same_line_en
+108,424,4,Myeong-dong,명동,37.560917,126.98629,stop_same_line_en
+109,425,4,Hoehyeon (Namdaemun Market),회현(남대문시장),37.558761,126.978436,stop_same_line_en
+110,426,4,Seoul Station,서울역,37.552576,126.972449,stop_same_line_kr
+111,427,4,Sookmyung Women's Univ. (Garwol),숙대입구,37.545138,126.971921,stop_same_line_en
+112,428,4,Samgakji (War Memorial of Korea),삼각지,37.534458,126.972903,stop_same_line_en
+113,429,4,Sinyongsan,신용산,37.529157,126.967807,stop_same_line_en
+114,430,4,Ichon (National Museum of Korea),이촌,37.522618,126.973612,stop_same_line_en
+115,431,4,Dongjak (Seoul Nat'l Cemetery),동작,37.502119,126.980829,stop_same_line_en
+116,432,4,Chongshin Univ. (Isu),총신대입구 (이수),37.487026,126.982205,stop_same_line_kr
+117,433,4,Sadang,사당,37.476264,126.981585,stop_same_line_en
+118,434,4,Namtaeryeong,남태령,37.463972,126.988918,stop_same_line_en
+119,2511,5,Banghwa,방화,37.577404,126.812732,station_en
+120,2512,5,Gaehwasan,개화산,37.572873,126.808161,stop_same_line_en
+121,2513,5,Gimpo Int'l Airport,김포공항,37.562116,126.801302,stop_same_line_en
+122,2514,5,Songjeong,송정,37.561251,126.811996,stop_same_line_en
+123,2515,5,Magok,마곡,37.560226,126.82474,stop_same_line_en
+124,2516,5,Balsan,발산,37.558433,126.837458,stop_same_line_en
+125,2517,5,Ujangsan,우장산,37.548867,126.836294,stop_same_line_en
+126,2518,5,Hwagok,화곡,37.541695,126.840364,stop_same_line_en
+127,2519,5,Kkachisan,까치산,37.532094,126.846498,stop_same_line_en
+128,2520,5,Sinjeong (Eunhaengjeong),신정,37.525024,126.855955,stop_same_line_en
+129,2521,5,Mok-dong,목동,37.526104,126.864508,stop_same_line_en
+130,2522,5,Omokgyo (Mokdong Stadium),오목교,37.524532,126.875148,stop_same_line_en
+131,2523,5,Yangpyeong,양평,37.525618,126.886115,stop_same_line_en
+132,2524,5,Yeongdeungpo-gu Office,영등포구청,37.524018,126.896337,station_en
+133,2525,5,Yeongdeungpo Market,영등포시장,37.522693,126.905141,station_en
+134,2526,5,Singil,신길,37.517496,126.916607,stop_same_line_en
+135,2527,5,Yeouido,여의도,37.521668,126.924302,station_en
+136,2528,5,Yeouinaru,여의나루,37.526853,126.932529,station_en
+137,2529,5,Mapo,마포,37.539637,126.945993,station_en
+138,2530,5,Gongdeok,공덕,37.5439,126.951012,station_en
+139,2531,5,Aeogae,애오개,37.553428,126.956698,station_en
+140,2532,5,Chungjeongno (Kyonggi Univ.),충정로,37.559448,126.962173,stop_same_line_en
+141,2533,5,Seodaemun,서대문,37.565795,126.966635,station_en
+142,2534,5,Gwanghwamun (Sejong Center for the Performing Arts),광화문,37.571592,126.976913,stop_same_line_en
+143,2535,5,Jongno 3-ga,종로3가,37.572527,126.990807,stop_same_line_en
+144,2536,5,Euljiro 4-ga,을지로4가,37.566643,126.998169,station_en
+145,2537,5,Dongdaemun History & Culture Park (DDP),동대문역사문화공원,37.565138,127.007805,station_en
+146,2538,5,Cheonggu,청구,37.560231,127.013778,station_en
+147,2539,5,Singeumho,신금호,37.554429,127.020248,station_en
+148,2540,5,Haengdang,행당,37.557606,127.029993,station_en
+149,2541,5,Wangsimni (Seongdong-gu Office),왕십리,37.56181,127.036951,stop_same_line_en
+150,2542,5,Majang,마장,37.566098,127.042881,station_en
+151,2543,5,Dapsimni,답십리,37.566814,127.052699,station_en
+152,2544,5,Janghanpyeong,장한평,37.561491,127.064567,station_en
+153,2545,5,Gunja (Neungdong),군자,37.557245,127.079558,station_en
+154,2546,5,Achasan (Rear Entrance to Seoul Children's Grand Park),아차산,37.551698,127.089795,station_en
+155,2547,5,Gwangnaru (Presbyterian Univ. & Theological Seminary),광나루,37.545301,127.103527,station_en
+156,2548,5,Cheonho (Pungnaptoseong),천호,37.538572,127.123411,stop_same_line_en
+157,2549,5,Gangdong,강동,37.535797,127.132595,station_en
+158,2550,5,Gil-dong,길동,37.538368,127.140205,station_en
+159,2551,5,Gubeundari (Gangdong Community Center),굽은다리,37.545637,127.142962,station_en
+160,2552,5,Myeongil,명일,37.551953,127.144085,station_en
+161,2553,5,Godeok,고덕,37.554957,127.153795,stop_same_line_en
+162,2554,5,Sangil-dong,상일동,37.556758,127.16651,stop_same_line_en
+163,2555,5,Dunchon-dong,둔촌동,37.527802,127.136243,station_en
+164,2556,5,Olympic Park (Korea Nat'l Sport Univ.),올림픽공원,37.516148,127.13093,station_en
+165,2557,5,Bangi,방이,37.508643,127.126039,station_en
+166,2558,5,Ogeum,오금,37.502196,127.127801,stop_same_line_en
+167,2559,5,Gaerong,개롱,37.498075,127.134843,station_en
+168,2560,5,Geoyeo,거여,37.493345,127.143771,station_en
+169,2561,5,Macheon,마천,37.494956,127.152787,stop_same_line_en
+170,2611,6,Eungam,응암,37.59843,126.915528,station_en
+171,2612,6,Yeokchon,역촌,37.606073,126.922756,station_en
+172,2613,6,Bulgwang,불광,37.610881,126.929631,station_en
+173,2614,6,Dokbawi,독바위,37.618337,126.933021,station_en
+174,2616,6,Gusan,구산,37.61125,126.917219,station_en
+175,2617,6,Saejeol (Sinsa),새절,37.591087,126.91348,stop_same_line_en
+176,2618,6,Jeungsan (Myongji Univ.),증산,37.584144,126.909912,station_en
+177,2619,6,Digital Media City,디지털미디어시티,37.576189,126.901456,station_en
+178,2620,6,World Cup Stadium (Seongsan),월드컵경기장,37.570192,126.899318,station_en
+179,2621,6,Mapo-gu Office,마포구청,37.563559,126.903364,station_en
+180,2622,6,Mangwon,망원,37.556025,126.910128,station_en
+181,2623,6,Hapjeong,합정,37.549356,126.913656,station_en
+182,2624,6,Sangsu,상수,37.547758,126.922892,station_en
+183,2625,6,Gwangheungchang (Seogang),광흥창,37.547472,126.931961,station_en
+184,2626,6,Daeheung (Sogang Univ.),대흥,37.547699,126.942345,station_en
+185,2627,6,Gongdeok,공덕,37.5439,126.951012,station_en
+186,2628,6,Hyochang Park,효창공원앞,37.539341,126.961332,station_en
+187,2629,6,Samgakji (War Memorial of Korea),삼각지,37.535591,126.973899,stop_same_line_en
+188,2630,6,Noksapyeong (Yongsan-gu Office),녹사평,37.53492,126.986577,station_en
+189,2631,6,Itaewon,이태원,37.534503,126.994371,station_en
+190,2632,6,Hangangjin,한강진,37.539796,127.001751,station_en
+191,2633,6,Beotigogae,버티고개,37.548232,127.006588,station_en
+192,2634,6,Yaksu,약수,37.55475,127.010623,station_en
+193,2635,6,Cheonggu,청구,37.560231,127.013778,station_en
+194,2636,6,Sindang,신당,37.565778,127.017939,station_en
+195,2637,6,Dongmyo,동묘앞,37.571413,127.015803,stop_same_line_kr
+196,2638,6,Changsin,창신,37.579804,127.015247,station_en
+197,2639,6,Bomun,보문,37.585262,127.019333,stop_same_line_en
+198,2640,6,Anam (Korea Univ. Hospital),안암,37.586269,127.029278,station_en
+199,2641,6,Korea Univ. (Jongam),고려대,37.58975,127.035936,stop_same_line_en
+200,2642,6,Wolgok (Dongduk Women's Univ.),월곡,37.60192,127.041455,station_en
+201,2643,6,Sangwolgok (KIST),상월곡,37.606238,127.048272,station_en
+202,2644,6,Dolgoji,돌곶이,37.610566,127.056493,station_en
+203,2645,6,Seokgye,석계,37.614808,127.065839,station_en
+204,2646,6,Taereung,태릉입구,37.617692,127.075672,station_en
+205,2647,6,Hwarangdae (Seoul Women's Univ.),화랑대,37.619784,127.083712,station_en
+206,2648,6,Bonghwasan (Seoul Medical Center),봉화산,37.617393,127.091075,stop_same_line_en
+207,2711,7,Jangam,장암,37.70018,127.053075,stop_same_line_en
+208,2712,7,Dobongsan,도봉산,37.688807,127.04674,stop_same_line_en
+209,2713,7,Suraksan,수락산,37.677835,127.055335,station_en
+210,2714,7,Madeul,마들,37.665038,127.057721,station_en
+211,2715,7,Nowon,노원,37.655478,127.061987,station_en
+212,2716,7,Junggye,중계,37.645537,127.063873,station_en
+213,2717,7,Hagye,하계,37.636018,127.068252,station_en
+214,2718,7,Gongneung (Seoul Nat'l Univ. of Science & Tech.),공릉,37.625636,127.073044,station_en
+215,2719,7,Taereung,태릉입구,37.617692,127.075672,station_en
+216,2720,7,Meokgol,먹골,37.611442,127.077652,station_en
+217,2721,7,Junghwa,중화,37.601627,127.079517,station_en
+218,2722,7,Sangbong,상봉,37.596083,127.085592,station_en
+219,2723,7,Myeonmok,면목,37.5884,127.087604,station_en
+220,2724,7,Sagajeong,사가정,37.580697,127.088411,station_en
+221,2725,7,Yongmasan (Yongma Falls Park),용마산,37.573993,127.08658,station_en
+222,2726,7,Junggok,중곡,37.566305,127.084515,station_en
+223,2727,7,Gunja (Neungdong),군자,37.557245,127.079558,station_en
+224,2728,7,Children's Grand Park (Sejong Univ.),어린이대공원,37.5476,127.074392,station_en
+225,2729,7,Konkuk Univ.,건대입구,37.540145,127.070711,stop_same_line_en
+226,2730,7,Jayang (Ttukseom Hangang Park),자양,37.53087,127.066407,stop_same_line_kr
+227,2731,7,Cheongdam,청담,37.519091,127.051678,station_en
+228,2732,7,Gangnam-gu Office,강남구청,37.517196,127.041303,stop_same_line_en
+229,2733,7,Hak-dong,학동,37.513957,127.03075,station_en
+230,2734,7,Nonhyeon,논현,37.511131,127.021552,station_en
+231,2735,7,Banpo,반포,37.508175,127.011635,station_en
+232,2736,7,Express Bus Terminal,고속터미널,37.503833,127.005308,stop_same_line_en
+233,2737,7,Naebang,내방,37.487238,126.992117,stop_same_line_en
+234,2738,7,Isu,이수,37.485338,126.981957,stop_same_line_kr
+235,2739,7,Namseong,남성,37.484355,126.971894,station_en
+236,2740,7,Soongsil Univ. (Salpijae),숭실대입구,37.495686,126.954133,station_en
+237,2741,7,Sangdo,상도,37.503216,126.947673,station_en
+238,2742,7,Jangseungbaegi,장승배기,37.505017,126.939279,station_en
+239,2743,7,Sindaebangsamgeori,신대방삼거리,37.499706,126.928225,station_en
+240,2744,7,Boramae,보라매,37.499928,126.920376,station_en
+241,2745,7,Sinpung,신풍,37.500167,126.908875,station_en
+242,2746,7,Daerim (Guro-gu Office),대림,37.493437,126.894932,station_en
+243,2747,7,Namguro,남구로,37.485361,126.886665,station_en
+244,2748,7,Gasan Digital Complex,가산디지털단지,37.481024,126.882748,station_en
+245,2749,7,Cheolsan,철산,37.476059,126.867763,stop_same_line_en
+246,2750,7,Gwangmyeongsageori,광명사거리,37.479421,126.85446,station_en
+247,2751,7,Cheonwang,천왕,37.486367,126.838922,station_en
+248,2752,7,Onsu (Sungkonghoe Univ.),온수,37.492198,126.8232,stop_same_line_en
+249,2811,8,Amsa,암사,37.549003,127.127075,stop_same_line_en
+250,2812,8,Cheonho (Pungnaptoseong),천호,37.538074,127.123204,stop_same_line_en
+251,2813,8,Gangdong-gu Office,강동구청,37.530682,127.120598,stop_same_line_en
+252,2814,8,Mongchontoseong (World Peace Gate),몽촌토성,37.51755,127.11265,stop_same_line_en
+253,2815,8,Jamsil (Songpa-gu Office),잠실,37.513217,127.100137,station_en
+254,2816,8,Seokchon,석촌,37.505304,127.107093,stop_same_line_en
+255,2817,8,Songpa,송파,37.499621,127.112251,stop_same_line_en
+256,2818,8,Garak Market,가락시장,37.493186,127.118148,stop_same_line_en
+257,2819,8,Munjeong,문정,37.48585,127.122484,stop_same_line_en
+258,2820,8,Jangji,장지,37.478893,127.126037,stop_same_line_en
+259,2821,8,Bokjeong,복정,37.470157,127.12661,stop_same_line_en
+260,2822,8,Sanseong,산성,37.456848,127.149908,stop_same_line_en
+261,2823,8,Namhansanseong (Seongnam Court & Prosecutors' Office),남한산성입구,37.451584,127.159804,stop_same_line_en
+262,2824,8,Dandaeogeori,단대오거리,37.445093,127.156755,stop_same_line_en
+263,2825,8,Sinheung,신흥,37.441014,127.147625,stop_same_line_en
+264,2826,8,Sujin,수진,37.437457,127.140665,stop_same_line_en
+265,2827,8,Moran,모란,37.434034,127.130316,stop_same_line_en
