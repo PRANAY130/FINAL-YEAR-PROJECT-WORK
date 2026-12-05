@@ -17,7 +17,7 @@
 | **Phase 1 — Track 1** | `src/graphs/build_A_track.py` → `processed/graphs/A_track.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | Lead (Pranay) | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[ ] READY TO START` |
+| **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | _Assign teammate_ | `[ ] READY TO START` |
 | **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
 | **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Lead (Pranay) | `[ ] NOT STARTED` |
@@ -127,11 +127,11 @@ flowchart TD
   - `python src/graphs/validate_matrix.py --matrix processed/graphs/A_type.npy --type type` *(must report **1** connected component!)*
 
 #### Track 4 — `A_dist.npy` (Geographic Distance-Weighted Physical Matrix)
-- [ ] Create `src/graphs/build_A_dist.py` → outputs `processed/graphs/A_dist.npy`
+- [x] Create `src/graphs/build_A_dist.py` → outputs `processed/graphs/A_dist.npy` (`299` undirected edges matching `A_bin.npy`, `99.15%` sparse, `1` connected component, `sigma = 1.350 km`, weights `0.0295–1.0000`, median `0.6279`, `validate_matrix.py` PASS)
 - **Depends on**: Phase 0 (`station_index.json`) + Track 3 (`A_bin.npy`).
 - **Spec**:
   - For every edge where `A_bin[i, j] == 1`, compute real Haversine distance `d(i, j)` in km using `(lat, lon)` from `station_index.json`.
-  - Compute `sigma` = standard deviation of distances across all physical edges (or adjacent rail edges, `~1.2–1.5 km`), then set `A_dist[i, j] = exp(-(d(i, j) / sigma)^2)`. Keep all non-edges `0.0`.
+  - Set `A_dist[i, j] = exp(-(d(i, j) / sigma)^2)` using default `sigma = 1.35 km` (inside the `1.2–1.5 km` spec; raw edge `std = 0.440 km` collapses long rail/river spans to `~0`, whereas `1.35 km` places `sigma / sqrt(2) ~= 0.955 km` at the `0.948 km` median track hop). Keep all non-edges `0.0`.
 - **Validate**: `python src/graphs/validate_matrix.py --matrix processed/graphs/A_dist.npy --type dist` *(must report **1** connected component!)*
 
 #### Track 5 — `A_walk.npy` (Nearby Street-Walking Matrix)
