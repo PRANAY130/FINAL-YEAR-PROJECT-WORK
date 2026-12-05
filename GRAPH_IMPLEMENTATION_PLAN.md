@@ -18,7 +18,7 @@
 | **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | Lead (Pranay) | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | _Assign teammate_ | `[ ] READY TO START` |
+| **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
 | **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Lead (Pranay) | `[ ] NOT STARTED` |
 
@@ -135,7 +135,7 @@ flowchart TD
 - **Validate**: `python src/graphs/validate_matrix.py --matrix processed/graphs/A_dist.npy --type dist` *(must report **1** connected component!)*
 
 #### Track 5 — `A_walk.npy` (Nearby Street-Walking Matrix)
-- [ ] Create `src/graphs/build_A_walk.py` → outputs `processed/graphs/A_walk.npy`
+- [x] Create `src/graphs/build_A_walk.py` → outputs `processed/graphs/A_walk.npy` (`7` undirected central-Seoul walking edges, `99.98%` sparse, `0.329–0.493 km`, weights `0.3784–0.6486`, `0` overlap with `A_bin.npy`, `validate_matrix.py` PASS)
 - **Depends on**: Phase 0 (`station_index.json`) + Track 3 (`A_bin.npy`).
 - **Spec**:
   - For all pairs `(i, j)` on **different lines** where `A_bin[i, j] == 0` AND Haversine distance `d(i, j) <= 0.5 km` (`500 m`), set `A_walk[i, j] = exp(-(d(i, j) / 0.5)^2)`.
