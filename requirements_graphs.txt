@@ -2,3 +2,7 @@ numpy>=1.26.0
 pandas>=2.1.0
 scipy>=1.12.0
 matplotlib>=3.8.0
+plotly>=5.20.0
+nbformat>=5.9.0
+ipywidgets>=8.0.0
+ipykernel>=6.25.0
