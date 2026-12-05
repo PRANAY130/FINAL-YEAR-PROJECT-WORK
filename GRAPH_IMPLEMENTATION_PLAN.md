@@ -15,7 +15,7 @@
 | :--- | :--- | :---: | :--- | :---: |
 | **Phase 0: Shared Foundation** | `requirements_graphs.txt`, `processed/station_index.json`, `processed/station_index.csv`, `src/graphs/validate_matrix.py` | — | Lead (Pranay) | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 1** | `src/graphs/build_A_track.py` → `processed/graphs/A_track.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
-| **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
+| **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | _Assign teammate_ | `[ ] WAITING ON TRACK 1 & 2` |
 | **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[ ] WAITING ON TRACK 3` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | _Assign teammate_ | `[ ] WAITING ON TRACK 3` |
@@ -107,7 +107,7 @@ flowchart TD
 - **Validate**: `python src/graphs/validate_matrix.py --matrix processed/graphs/A_track.npy --type track` *(must report **8** connected components, 1 per line)*
 
 #### Track 2 — `A_transfer.npy` (Cross-Line Transfer Hubs Only)
-- [ ] Create `src/graphs/build_A_transfer.py` → outputs `processed/graphs/A_transfer.npy`
+- [x] Create `src/graphs/build_A_transfer.py` → outputs `processed/graphs/A_transfer.npy` (`39` undirected cross-line edges, `99.89%` sparse, max `1.461 km`, `validate_matrix.py` PASS)
 - **Spec**: Binary `{0.0, 1.0}` connecting the **same physical hub across different lines only** (same-line edges stay `0.0`).
 - **Required transfer pairs**:
   - All `31` exact-name multi-line hubs (including full 3-way triangles for **DDP** `{205, 422, 2537}` and **Jongno 3-ga** `{153, 319, 2535}`)
