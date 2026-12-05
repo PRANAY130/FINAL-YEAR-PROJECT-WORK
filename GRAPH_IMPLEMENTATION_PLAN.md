@@ -19,7 +19,7 @@
 | **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | Lead (Pranay) | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | _Assign teammate_ | `[ ] READY TO START` |
+| **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
 | **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Lead (Pranay) | `[ ] NOT STARTED` |
 
 > **Parallel Start Rule**: Once **Phase 0** is marked `DONE` and pushed to `main`, **Tracks 1, 2, and 6** can start immediately in parallel! Once Tracks 1 & 2 merge to `main`, **Track 3** runs and immediately unlocks **Tracks 4 and 5** in parallel.
@@ -143,7 +143,7 @@ flowchart TD
 - **Validate**: `python src/graphs/validate_matrix.py --matrix processed/graphs/A_walk.npy --type walk`
 
 #### Track 6 — `A_sim_train.npy` (Behavioral-Twin Demand-Similarity Matrix)
-- [ ] Create `src/graphs/build_A_sim_train.py` → outputs `processed/graphs/A_sim_train.npy`
+- [x] Create `src/graphs/build_A_sim_train.py` → outputs `processed/graphs/A_sim_train.npy` (`1,687` undirected edges = `441` mutual + `1,246` one-sided, `95.23%` sparse, `1` connected component, weights `0.1571–0.9943`, `1,581` non-adjacent city twins vs `A_bin.npy`, `validate_matrix.py` PASS)
 - **Depends on**: Phase 0 (`station_index.json`) + `Datasets/Translated Korean Dataset/` (`2011–2022` CSVs ONLY).
 - **STRICT NO-LEAKAGE RULE**: **NEVER** load `2023`, `2024`, or `2025` CSVs!
 - **Spec**:
