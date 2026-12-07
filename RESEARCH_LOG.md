@@ -3,7 +3,7 @@
 
 > **Author / Researcher**: **Pranay De** *(Git handle: `Alhaitham`)*
 > **Workspace**: `d:\MY PROJECTS\FINAL YEAR PROJECT WORK`
-> **Last Updated**: `2026-12-05`
+> **Last Updated**: `2026-12-07`
 > **Project Scope**: **Passenger Onboarding (Boarding Demand) Prediction** on real South Korean transit data (**Seoul Metro Lines 1–8**) using **Spatio-Temporal Graph Neural Networks (STGNNs)**.
 > **Strict Boundary**: Completely separate from `SIH-2026` (`d:\MY PROJECTS\SIH-2026`, synthetic dataset + cross-route optimization), which is strictly frozen and untouched.
 
@@ -152,19 +152,268 @@ Documenting **what was rejected and why** provides rigorous methodological justi
 - **Overall**: **MAE**, **RMSE**, **WAPE / sMAPE** (avoid raw MAPE due to occasional zeros).
 - **Peak-Hour Metrics**: Dedicated **Rush-Hour MAE & WAPE** (`07:00–09:00` and `17:00–20:00`) + under-prediction rate, since missing rush-hour surges directly causes insufficient fleet dispatch.
 
+### Verified Static Matrix Suite Summary (Phase 0–2 Completed & Code-Reviewed `2026-12-07`)
+
+All 7 static `266 × 266` raw `float32` matrices (`processed/graphs/*.npy`) passed **7/7 individual validations** (`validate_matrix.py`) and **7/7 cross-matrix invariants** (`verify_all_graphs.py`), archived in `processed/graphs/graph_summary.json` and visually verified in `processed/graphs/seoul_graph_sanity_check.png` and `src/graphs/visualize_3d_graphs.ipynb`:
+
+| Matrix File | Undirected Edges | Sparsity (%) | Min–Max (nz) | Connected Comps | Key Verified Property |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`A_track.npy`** | `260` | `99.27%` | `1.0000 – 1.0000` | `8` (1/line) | Same-line tracks only (`0.557–2.533 km`, median `0.948 km`) |
+| **`A_transfer.npy`** | `39` | `99.89%` | `1.0000 – 1.0000` | `229` | Cross-line hubs only (`0` overlap with `A_track`; median `0.130 km`) |
+| **`A_bin.npy`** | `299` | `99.15%` | `1.0000 – 1.0000` | **`1`** | Exact `clip(A_track + A_transfer, 0, 1)` |
+| **`A_type.npy`** | `299` | `99.15%` | `0.6000 – 1.0000` | **`1`** | Exact `1.0` rail / `0.6` transfer on `A_bin` support |
+| **`A_dist.npy`** | `299` | `99.15%` | `0.0295 – 1.0000` | **`1`** | Gaussian RBF (`σ = 1.35 km`, median `0.6279`) on exact `A_bin` support |
+| **`A_walk.npy`** | `7` | `99.98%` | `0.3784 – 0.6486` | `259` | Central-Seoul different-line walk `0.329–0.493 km` (`0` overlap with `A_bin`) |
+| **`A_sim_train.npy`** | `1,687` | `95.23%` | `0.1571 – 0.9943` | **`1`** | Top-8 training twins (`1,581` non-physical links; hard leakage guard on `2023–2025`) |
+
+*(Minor non-blocking repo hygiene items noted during Phase 2 review: untrack committed `src/graphs/__pycache__/*.pyc` files via `.gitignore`, optionally convert two hardcoded subplot title counts in `verify_all_graphs.py` L262/L295 to dynamic f-strings, and check off the Phase 0 push checkbox + Track 3/4 owner credits in `GRAPH_IMPLEMENTATION_PLAN.md`.)*
+
 ---
 
-## 6. Remaining Open Decisions (Small Items Before Coding)
+## 6. Deep-Dive Reference: Phase 3 Spatio-Temporal Data Pipeline & Training Mechanics
+
+> **Purpose of This Section**: A complete, self-contained **intuitive + technical reference** explaining every detail of how our 15 raw annual CSVs (`2011–2025`) and 7 static `.npy` graphs turn into live PyTorch mini-batches for STGNN training — written so any team member can re-read it months later (or before the Final Year Project viva) and recall every shape, formula, and concept without missing a single detail.
+
+### 6.1 What Phase 3 Is & Why It Comes Next
+- **Intuitive Analogy ("Kitchen Prep & Referee")**:
+  - **Groceries** = 15 annual translated Seoul Metro CSVs (`2011–2025`).
+  - **Spatial Blueprints** = 7 verified `266 × 266` static `.npy` adjacency matrices (`processed/graphs/`).
+  - **Phase 3** prepares **three shared PyTorch foundation modules** before any teammate trains a single model:
+    1. **`src/data/build_stgnn_dataset.py`** — stitches all 15 CSVs into leakage-free tensors, computes temporal/calendar features, fits train-only scalers, and exposes a lazy PyTorch sliding-window `Dataset`/`DataLoader`.
+    2. **`src/models/graph_loader.py`** — the universal adapter plug that loads any raw `.npy` matrix (or hybrid combination), adds self-loops, applies the exact normalization each STGNN architecture requires, and registers them on GPU as frozen buffers.
+    3. **`src/models/metrics.py`** — the shared COVID-weighted training loss + real-passenger Fleet-Minimization evaluation scorecard so every teammate's model is graded fairly on identical metrics.
+
+---
+
+### 6.2 Canonical 19-Slot Operating Day & Complete Timeline Arithmetic
+
+#### Why `19` Slots = `1` Operating Day (Not 24 Hours)
+Seoul Metro suspends passenger trains overnight (~`01:00–05:00`) for maintenance. Across `2011–2025`, merging the late-night columns `23:00-24:00 + After 24:00 → After 23:00` (matching `2021`'s existing 19-slot format) gives every single day across all 15 years the **exact same 19 uniform hourly operating slots**:
+
+| Slot Index | Time Window | Operational Significance |
+| :---: | :--- | :--- |
+| `0` | `Before 06:00` *(maps `05:00-06:00` in 2011–2018)* | First opening trains |
+| `1` | `06:00 - 07:00` | Early commute ramp-up |
+| **`2 – 3`** | **`07:00 - 09:00`** | **Morning Peak Rush Hour (Fleet-Critical)** |
+| `4 – 11` | `09:00 - 17:00` | Midday & afternoon baseline |
+| **`12 – 14`** | **`17:00 - 20:00`** | **Evening Peak Rush Hour (Fleet-Critical)** |
+| `15 – 17` | `20:00 - 23:00` | Evening & nightlife wind-down |
+| `18` | `After 23:00` *(`23:00-24:00 + After 24:00` / `00:00-01:00`)* | Closing trains before overnight shutdown |
+
+- **Time Unit Conversions**:
+  - `1 slot` = **1 hour**
+  - `3 slots` = **3 hours**
+  - `19 slots` = **1 full operating day**
+  - `133 slots` (`7 × 19`) = **1 full week**
+
+#### Complete Exact Day & Time-Step Arithmetic (`2011–2025`)
+
+| Split | Years | Leap Years Included | Exact Calendar Days | × 19 Slots/Day = Time Steps | Share |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Train** | `2011–2022` (12 yrs) | `2012, 2016, 2020` (`3` leap + `9` normal) | `9×365 + 3×366 =` **`4,383` days** | **`83,277`** (`t = 0 .. 83,276`) | `80.0%` |
+| **Validation** | `2023` (1 yr) | None (`0` leap) | **`365` days** | **`6,935`** (`t = 83,277 .. 90,211`) | `6.7%` |
+| **Test** | `2024–2025` (2 yrs) | `2024` (`1` leap + `1` normal) | `366 + 365 =` **`731` days** | **`13,889`** (`t = 90,212 .. 104,100`) | `13.3%` |
+| **Total** | **`2011–2025` (15 yrs)** | `4` leap years | **`5,479` days** | **`104,101`** (`t = 0 .. 104,100`) | `100.0%` |
+
+---
+
+### 6.3 Step 1A — Stitching 15 Wide CSVs Into the 3D "Flipbook" Tensor `(104101, 266, 2)`
+
+#### Easy Mental Picture ("The 104,101-Page Flipbook")
+- **"1 time step `t`" = "1 snapshot" = "1 page"** of a giant chronological flipbook.
+- Every single page captures **ONE specific `(Date, Hour Slot)`** across **ALL `266` Seoul Metro stations** (sorted strictly in `processed/station_index.json` order `0..265`), storing two numbers per station: `[Boarding, Alighting]`.
+- Pages are stacked **strictly chronologically — all 19 slots of Day 1, then all 19 slots of Day 2, …, through Day 5,479**:
+  ```text
+  Page 0       -> 2011-01-01, Slot 0  (Before 06:00)  -> all 266 stations' [Boarding, Alighting]
+  Page 1       -> 2011-01-01, Slot 1  (06:00-07:00)   -> all 266 stations' [Boarding, Alighting]
+  Page 2       -> 2011-01-01, Slot 2  (07:00-08:00)   -> all 266 stations' [Boarding, Alighting]
+    ...
+  Page 18      -> 2011-01-01, Slot 18 (After 23:00)   -> all 266 stations' [Boarding, Alighting]
+  Page 19      -> 2011-01-02, Slot 0  (Before 06:00)  -> all 266 stations' [Boarding, Alighting]
+    ...
+  Page 104,100 -> 2025-12-31, Slot 18 (After 23:00)   -> all 266 stations' [Boarding, Alighting]
+  ```
+- **Why this exact ordering?** Moving `+1` along Axis `0` literally moves `+1` hour forward in real time, so grabbing `flows[t-19 : t]` automatically gives the exact past 19 consecutive hours across all 266 stations!
+
+#### Concrete 2-Station × 2-Slot Transformation Example
+- **Raw Wide CSV (1 row = 1 station × 1 full day across 19 columns)**:
+  - `2011-01-01 | Seoul Station (idx 0) | Boarding  | Before 06:00 = 86 | 06:00-07:00 = 111 | ...`
+  - `2011-01-01 | Seoul Station (idx 0) | Alighting | Before 06:00 = 85 | 06:00-07:00 = 355 | ...`
+  - `2011-01-01 | City Hall (idx 1)     | Boarding  | Before 06:00 = 43 | 06:00-07:00 =  45 | ...`
+  - `2011-01-01 | City Hall (idx 1)     | Alighting | Before 06:00 = 40 | 06:00-07:00 = 145 | ...`
+- **After Stitching Into `flows.npy` of shape `(104101, 266, 2)`**:
+  - `Page 0 (2011-01-01, Before 06:00)` → `flows[0, 0, :] = [86, 85]`, `flows[0, 1, :] = [43, 40]`, …
+  - `Page 1 (2011-01-01, 06:00-07:00)`  → `flows[1, 0, :] = [111, 355]`, `flows[1, 1, :] = [45, 145]`, …
+
+#### Exact 4-Step Python Stitching Recipe
+1. Loop through the 15 annual translated CSVs strictly in chronological order `2011 → 2025`.
+2. For each year: standardize column names (`Date`/`Transport Date`, `Type`/`Boarding/Alighting`), apply both `2022` source fixes (`2022-08-31 Gwangmyeongsageori → 2750`; Jan–May `2022` curfew `After 24:00` NaNs → `0.0`), and merge `23:00-24:00 + After 24:00 → After 23:00` into 19 uniform columns (`slot 0..18`).
+3. Filter to the exact `266` stations ordered strictly by `station_index.json` (`0..265`). Pivot/reshape `Boarding` from `(days, 266, 19)` → `(days × 19, 266)` and `Alighting` → `(days × 19, 266)`, then stack along Axis 2 → `(days × 19, 266, 2)` (e.g., `(6935, 266, 2)` for a 365-day year).
+4. Concatenate all 15 yearly blocks along Axis 0 → **`flows.npy`** of exact shape **`(104101, 266, 2)`** (`float32`, **`~221.5 MB`**).
+
+#### Memory-Efficiency Architecture (Why Saved Disk Footprint Stays ~`225 MB`, Not `1.1 GB`)
+Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_weekend`, `is_kr_holiday`, `is_covid_restriction`) are **identical across all 266 stations** at any time step `t`. Instead of duplicating them `266×` on disk:
+- Save `processed/dataset/flows.npy` → `(104101, 266, 2)` `float32` (`~221.5 MB`)
+- Save `processed/dataset/time_feats.npy` → `(104101, 7)` `float32` (`~2.9 MB`)
+- Save `processed/dataset/loss_weights.npy` → `(104101,)` `float32` (`~0.4 MB`: `0.3–0.5` during COVID, `1.0` normal)
+- Broadcast `time_feats` across all `266` nodes **on the fly inside PyTorch's `__getitem__`** → total disk footprint stays **`~225 MB`** (fits easily on any laptop, Colab, or Kaggle!).
+
+---
+
+### 6.4 Step 1B — Complete Feature Channels (`F = 10` Inputs Per Station Per Hour)
+
+| # | Channel Name | Plain-English Role | Technical Encoding |
+| :-: | :--- | :--- | :--- |
+| 1 | **`boarding`** | Past passengers getting ON at station `i` | Z-score standardized `float32` (train stats only) |
+| 2 | **`alighting`** | Past passengers getting OFF at station `i` — **"input clue, NOT output"**: counts how many people entered an office district (`Gangnam`/`Yeouido`) or event venue (`Sports Complex`) who must later return and board! *(Will also be ablated against `[Boarding only]`.)* | Z-score standardized `float32` (train stats only) |
+| 3 | **`boarding_last_week`** | Exact same station & hour **7 days earlier (`t − 133` slots)** — 100% strictly in the past (zero leakage). Immediately distinguishes Saturday morning vs. Friday morning rhythm! | Z-score standardized `float32` |
+| 4–5 | **`hour_sin`, `hour_cos`** | Cyclical time-of-day on a circle so closing `Slot 18` sits smoothly adjacent to opening `Slot 0` (unlike raw integers `0..18`, which create an artificial jump `18 → 0`). | $\sin\left(\frac{2\pi \cdot \text{slot}}{19}\right),\ \cos\left(\frac{2\pi \cdot \text{slot}}{19}\right)$ |
+| 6–7 | **`dow_sin`, `dow_cos`** | Cyclical day-of-week so Sunday (`6`) sits smoothly adjacent to Monday (`0`). | $\sin\left(\frac{2\pi \cdot \text{dow}}{7}\right),\ \cos\left(\frac{2\pi \cdot \text{dow}}{7}\right)$ |
+| 8 | **`is_weekend`** | Saturday or Sunday flag (major demand shape shift in Seoul Metro). | Binary `0.0` / `1.0` |
+| 9 | **`is_kr_holiday`** | South Korean public holidays (`2011–2025`: Seollal, Chuseok, Children's Day, National Foundation Day, etc., which empty office hubs and surge intercity hubs). | Binary `0.0` / `1.0` |
+| 10 | **`is_covid_restriction`** | Flags social-distancing & midnight-curfew period (`2020-02-01` through `2022-05-31`). | Binary `0.0` / `1.0` |
+
+---
+
+### 6.5 Step 1C — Leakage-Free Standardization & Hard Leakage Guards
+
+- **What Data Leakage Is**: Accidentally allowing Validation (`2023`) or Test (`2024–2025`) values to influence preprocessing, graph correlations, or scaling — equivalent to peeking at exam answers before taking the test.
+- **What a Hard Leakage Guard Is**: Code-level assertions that **immediately crash with an exception** if any forbidden year (`{2023, 2024, 2025}`) or out-of-range index (`t >= 83,277`) is passed to training-only routines (modeled after `build_A_sim_train.py`'s `FORBIDDEN_LEAKAGE_YEARS = {2023, 2024, 2025}`).
+- **Global Z-Score Standardization**:
+  - Neural networks become unstable on raw counts spanning `10` (late night) to `26,951` (Gangnam rush hour).
+  - Compute `μ_train` and `σ_train` **strictly on Train indices `0 .. 83,276` (`2011–2022` ONLY)** for `Boarding` and `Alighting`, save to `processed/dataset/scaler_stats.json`, and normalize:
+    $$x_{\text{norm}} = \frac{x - \mu_{\text{train}}}{\sigma_{\text{train}}}$$
+  - **Why Global Scaling (Not Per-Station Scaling)?** Preserves true relative station magnitude (`Gangnam` > small suburban stop) when Graph Convolution layers aggregate neighboring nodes.
+  - **Inverse Transform for Real Metrics & Prototype**:
+    $$\hat{y}_{\text{passengers}} = \max\!\big(0,\ \hat{y}_{\text{norm}} \cdot \sigma_{\text{train}} + \mu_{\text{train}}\big)$$
+
+---
+
+### 6.6 Step 1D — Sliding Windows, Flashcard Deck Model, Batch Size, Shuffling & Epochs
+
+#### Two-Stage Mental Model (Zero Confusion Between Window, Card, Batch & Epoch)
+
+1. **Stage 1 — Creating the Deck of Flashcards (1-Hour Sliding Window — Systematic, NOT Random)**:
+   - Slide a ruler of width `38` consecutive pages (`19` past input pages + `19` future answer pages) forward **1 single hour at a time** across each split:
+     ```text
+     Card for t = 133    : Front (Input) = pages [114 .. 132]   | Back (Answer) = pages [133 .. 151]
+     Card for t = 134    : Front (Input) = pages [115 .. 133]   | Back (Answer) = pages [134 .. 152]
+     Card for t = 135    : Front (Input) = pages [116 .. 134]   | Back (Answer) = pages [135 .. 153]
+       ...
+     Card for t = 83,258 : Front (Input) = pages [83239..83257] | Back (Answer) = pages [83258..83276]
+     ```
+   - **Inside every single card**: the `19` input pages (`t-19 .. t-1`) and `19` future answer pages (`t .. t+18`) are **ALWAYS strictly consecutive** — NEVER shuffled inside a card!
+   - **Why slide by 1 hour instead of 1 day?**
+     1. Gives **19× more training examples** (`~83,126` cards instead of `4,382`).
+     2. Teaches the STGNN to forecast the next 19 hours starting from **ANY hour of the day** (`6 AM`, `10 AM`, `2 PM`, `9 PM`), which is essential for the interactive prototype!
+   - **Strict Split-Boundary Lock**: Zero cards ever cross `2022-12-31 → 2023-01-01` or `2023-12-31 → 2024-01-01`.
+   - **Exact Deck Sizes (with `L = 19`, `H = 19`, and `133`-slot weekly lag)**:
+     - **Train (`2011–2022`)**: `83,277 − 133 − 19 + 1 =` **`83,126` flashcards** *(or `83,240` without weekly lag)*
+     - **Validation (`2023`)**: `6,935 − 133 − 19 + 1 =` **`6,784` flashcards** *(note: `2023` can optionally use the final 7 days of `2022` as historical lookback ONLY for Jan 1–7, 2023 inputs while keeping targets strictly in `2023`, yielding `6,917` Val cards — zero leakage since `2022` is in the past!)*
+     - **Test (`2024–2025`)**: `13,889 − 133 − 19 + 1 =` **`13,738` flashcards** *(or `13,871` if using Dec 25–31, 2023 as past-only lookback for Jan 1–7, 2024)*
+
+2. **Stage 2 — Shuffling & Dealing Mini-Batches (`batch_size = 64`)**:
+   - **What `batch_size = 64` ACTUALLY means**: It is **how many flashcards are dealt in ONE hand** (NOT `1 day = 1 batch`, and NOT `64` batches total!).
+   - **During Training (`shuffle=True`)**:
+     - PyTorch shuffles all **`83,126` flashcards** at the start of every epoch and deals **`64` random `(Date, Hour)` cards at a time** (without replacement) until the entire deck is empty.
+     - Therefore, **where each picked card starts (`t`) IS random** (e.g., Card 1 = `2014-03-12 08:00`, Card 2 = `2019-11-05 14:00`, Card 3 = `2011-07-09 21:00`, …), while the `19` input hours and `19` future target hours **inside** each card stay strictly sequential!
+     - Two adjacent windows (`Sept 17 06:00` and `Sept 17 07:00`) are separate cards and land in **different random batches**.
+     - **Why shuffle during training?** Prevents gradient oscillation across seasons/COVID (without shuffling, the model would train on 100 batches of freezing Jan 2011 in a row, then 300 batches of COVID 2020 in a row, forgetting prior regimes). Every shuffled batch of `64` blends winter, summer, weekdays, weekends, rush hours, and off-peak hours cleanly!
+   - **During Validation & Test (`shuffle=False`)**: No weights are updated; cards are evaluated cleanly in chronological order.
+
+#### Exact Batch, Update & Memory Math
+- **Batches per Training Epoch (`batch_size = 64`)**: `83,126 ÷ 64 =` **`1,299` batches** (`1,298` batches of `64` + `1` final batch of `54`) = **`1,299` gradient weight updates per epoch**.
+- **Across `50` Epochs**: `50 × 1,299 =` **`64,950` total weight updates** (with early stopping watching `2023` Validation MAE).
+- **GPU VRAM Flexibility**: If any heavier model (e.g., Hybrid 4 Dynamic Attention) hits `CUDA Out of Memory`, simply reduce `batch_size` from `64 → 32` or `16`. At **live prototype inference**, `batch_size = 1` → input shape `(1, 19, 266, 10)`.
+- **Lazy Slicing (Zero RAM Explosion)**: Pre-saving all `83,126` overlapping `(19, 266, 10)` windows to disk would require `~40 GB`. Instead, PyTorch's `Dataset.__getitem__(idx)` slices `flows[t-19 : t]` and `flows[t : t+19, :, 0]` in microseconds directly from RAM (`< 300 MB` total!).
+
+#### Exact PyTorch Batch Tensor Shapes Entering & Exiting the Model
+
+| Tensor | Exact Shape (`B=64, H=19`) | Meaning |
+| :--- | :---: | :--- |
+| **Input `X`** | **`(64, 19, 266, 10)`** | `64` random windows × `19` past sequential hours × `266` stations × `10` features *(some Conv2d STGNNs permute to `(64, 10, 266, 19)` internally)* |
+| **Static Graph `A`** | **`(266, 266)`** | Normalized static adjacency matrix (or list of matrices for Hybrids), frozen on GPU via `register_buffer` |
+| **Model Output `Ŷ`** | **`(64, 19, 266)`** | Predicted `Boarding` for the exact next `19` future hours across all `266` stations |
+| **True Target `Y`** | **`(64, 19, 266)`** | True future `Boarding` counts ONLY (`Alighting` is never in `Y`) |
+| **COVID Loss Weight `W`** | **`(64, 19)`** | `0.3–0.5` on COVID lockdown target hours (`2020-02`–`2022-05`), `1.0` on normal hours |
+
+---
+
+### 6.7 Horizon Flexibility: `H = 19` (Full Day) vs. `H = 3` (Short-Term 3 Hours)
+
+Because `horizon` (`H`) is simply **one integer argument** in our lazy PyTorch `Dataset`, **Phase 3 supports BOTH `H = 19` and `H = 3` from the exact same preprocessed files on disk (`flows.npy`, `time_feats.npy`, `scaler_stats.json`, all 7 `.npy` graphs) with ZERO data rebuilding**:
+
+| Aspect | **`H = 3` (Next 3 Hours)** | **`H = 19` (Full Operating Day — Locked Primary `D9`)** |
+| :--- | :--- | :--- |
+| **What Stays Identical** | All 7 `.npy` matrices, `flows.npy`, `time_feats.npy`, `scaler_stats.json`, Lookback `X (B, 19, 266, 10)`, entire STGNN backbone | Identical! |
+| **Target `Y` & Output Head** | `(B, 3, 266)` — final layer projects to `3` slots | `(B, 19, 266)` — final layer projects to `19` slots |
+| **Accuracy Profile** | Lower average error (100% capacity focused on `+1h..+3h`) | Slightly higher error at `+10h..+19h`, strong at `+1h..+3h` |
+| **Prototype Capability** | Limited to `+1h..+3h` ahead | User can freely pick **ANY hour or range within the next 1 full day** (`+1h` to `+19h`) |
+| **Thesis Reporting** | `+1h, +2h, +3h, 3h Avg` | **`+1h, +3h, +6h, +12h, +19h, Full-Day Avg`** from one model! |
+
+---
+
+### 6.8 Part 2 & Part 3 of Phase 3 — `graph_loader.py`, `metrics.py` & End-to-End Training Step
+
+#### Unified Graph Loader (`src/models/graph_loader.py`)
+Loads raw `.npy` matrices from `processed/graphs/` and formats them for any STGNN architecture:
+- **`symmetric`** *(STGCN / A3T-GCN)*: Adds self-loops $\tilde{A} = A + I$, computes $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$.
+- **`bidirectional`** *(Graph WaveNet / DCRNN)*: Forward $P_{\text{fwd}} = D_{\text{out}}^{-1} A$ and backward $P_{\text{bwd}} = D_{\text{in}}^{-1} A^T$ with safe zero-division handling (so zero-degree nodes in `A_transfer` or `A_walk` stay `0.0` instead of `NaN`).
+- **`sparse_pyg`** *(PyTorch Geometric)*: Converts dense `(266, 266)` → `(edge_index [2, E], edge_weight [E])`.
+- **1-Word `graph_mode` Config**: `"none"` (baselines), `"bin"`, `"type"`, `"dist"`, `"sim_train"`, `"hybrid_dist_sim"` (Hybrid 1), `"hybrid_dist_adp"` (Hybrid 2), `"hybrid_triple"` (Hybrid 3), `"hybrid_dynamic"` (Hybrid 4), `"hybrid_multiphys"` (Hybrid 5).
+
+#### Weighted Training Loss & Fleet-Minimization Scorecard (`src/models/metrics.py`)
+- **Training Loss (COVID-Weighted MAE / Huber)**:
+  $$\mathcal{L} = \frac{\sum_{b, h, n} W_{b, h} \cdot \left|\hat{Y}_{b, h, n} - Y_{b, h, n}\right|}{\sum_{b, h, n} W_{b, h}}$$
+  *(MAE or SmoothL1/Huber prevents giant Gangnam outliers from exploding gradients unlike raw MSE.)*
+- **Evaluation Scorecard (Real Passenger Counts After Inverse Transform & Clamping `≥ 0`)**:
+  1. **Overall**: `MAE`, `RMSE`, `WAPE` ($\frac{\sum |y - \hat{y}|}{\sum |y|} \times 100\%$, safe around zeros), `sMAPE`.
+  2. **Multi-Horizon Breakdown**: `+1h`, `+3h`, `+6h`, `+12h`, `+19h`, and Full-Day Average.
+  3. **Fleet-Minimization Rush-Hour Metrics**: Morning Rush (`Slots 2–3`, `07:00–09:00`) & Evening Rush (`Slots 12–14`, `17:00–20:00`) `MAE`, `WAPE`, and **Under-Prediction Rate (%)**.
+
+#### End-to-End Flow Into Phase 4 Model Training
+```text
+[Phase 3: DataLoader]                     [Phase 3: graph_loader.py]
+X: (64, 19, 266, 10)  ──┐                 Normalized static graphs (266, 266)
+Y: (64, 19, 266)        │                 frozen on GPU via register_buffer
+W: (64, 19)             │                               │
+                        ▼                               ▼
+               ┌─────────────────────────────────────────────────┐
+               │         Phase 4: STGNN Model (on GPU)           │
+               │ • Temporal layers slide across 19 past hours    │
+               │ • Spatial Graph Conv mixes 266 stations via A   │
+               │   (+ internal A_adp / A_dyn(t) if hybrid)       │
+               │ • Output head projects to 19 future hours       │
+               └───────────────────────┬─────────────────────────┘
+                                       ▼
+                        ŷ_norm: (64, 19, 266)
+                                       │
+                  Inverse-scale via scaler_stats.json (>= 0)
+                                       ▼
+                     ŷ_passengers: (64, 19, 266)
+                                       │
+              [Phase 3: metrics.py — Loss & Grading]
+              • Train: COVID-weighted MAE/Huber -> loss.backward()
+              • After every epoch: grade on Val (2023) -> save model_best.pt
+              • After training ends: grade ONCE on untouched Test (2024–2025)
+                -> write standardized JSON scorecard for comparison table!
+```
+
+---
+
+## 7. Remaining Open Decisions (Before Phase 3 & Phase 4 Coding)
 
 - [x] **Author Full Name**: **Pranay De** (locked).
 - [x] **Final Training Start Year Tie-Breaker**: **`2011–2022`** (`12` train yrs / `2023` val / `2024–2025` test; `15` total years = `5,479` days = `104,101` hourly steps across `266` stations).
-- [x] **Forecasting Horizon (Input → Output)**: **Direct 1-Day (`H = 19` future hourly slots)** — outputs `(266 × 19)` in one shot so the prototype supports selecting any hour/range within 1 day ahead (locked).
-- [ ] **COVID Loss Weight & `A_sim_train` Policy**: To be finalized later (defaults: COVID weight `0.3–0.5`, `A_sim_train` excluding peak lockdown `2020–2021`).
-- [ ] **Static Graph Defaults & Training Hardware**: To be finalized later (`A_type` transfer=`0.6`, `A_walk`=`500 m`, `A_sim_train` `top-k=8`; GPU environment).
+- [x] **Forecasting Horizon (Input → Output)**: **Direct 1-Day (`H = 19` future hourly slots)** — outputs `(266 × 19)` in one shot so the prototype supports selecting any hour/range within 1 day ahead (locked; Phase 3 dataset also supports `H = 3` via a single parameter).
+- [x] **Static Graph Suite (Phase 0–2)**: All 7 static `266 × 266` `.npy` matrices built, cross-verified (`7/7` single + `7/7` cross invariants PASS), and 3D explorer built.
+- [ ] **COVID Training Loss Weight**: Finalize exact down-weight (`0.3` vs. `0.5`) for `2020-02` to `2022-05` (tunable on `2023` Validation).
+- [ ] **Weekly-Lag Feature Toggle**: Confirm including `boarding_last_week` (`t − 133`, recommended for weekday/weekend rhythm) as Channel #3.
+- [ ] **Training Hardware & Model Assignment**: Confirm GPU environment (local NVIDIA GPU / Google Colab / Kaggle) and teammate assignments for Phase 3 & Phase 4!
 
 ---
 
-## 7. Chronological Research Log
+## 8. Chronological Research Log
 
 | Date | Milestone / Topic | Key Outcomes |
 | :--- | :--- | :--- |
@@ -187,3 +436,4 @@ Documenting **what was rejected and why** provides rigorous methodological justi
 | **2026-12-05** | Phase 1 Track 6 Completed (`A_sim_train.npy`) *(Thirtharaj)* | Implemented `src/graphs/build_A_sim_train.py` strictly on training years `2011–2019` + `2022` (`3,652` days = `69,388` canonical 19-slot hourly steps; zero `2023–2025` val/test leakage; excluded `2020–2021` COVID lockdowns; fixed 2022 curfew NaNs & `2750` blank `Station No`). Computed standardized Pearson correlations (`raw off-diag median = 0.6032`, confirming `R10` over-smoothing risk without pruning), retained row-wise Top-`8` positive twins, and symmetrized via `0.5*(A+A.T)`. Generated `processed/graphs/A_sim_train.npy` (`1,687` undirected edges = `441` mutual + `1,246` one-sided, `95.23%` sparse, degree `8/12.68/31`, `1` connected component, weights `0.1571–0.9943`, `1,581` non-adjacent city twins vs `A_bin.npy`). Verified domain-accurate twins (e.g., `Gangnam↔Sinsa/Jonggak`, `Yeouido↔Gasan Digital/Euljiro 3-ga`, `Hongik Univ.↔Sangsu/Itaewon/Sinchon`, `Gimpo Int'l Airport↔Express Bus Terminal`) and passed `validate_matrix.py --type sim_train`. |
 | **2026-12-05** | Phase 1 Track 5 Completed (`A_walk.npy`) *(Srinjinee Mitra)* | Implemented `src/graphs/build_A_walk.py` and generated raw `float32` `(266 × 266)` matrix `processed/graphs/A_walk.npy` (`max_dist = 0.500 km`, `sigma = 0.500 km`). Discovered `7` undirected (`14` directed) non-transfer different-line central-Seoul street-walking links (`0.329–0.493 km`, median `0.478 km`, weights `0.3784–0.6486`, `99.98%` sparse, degree `0/0.05/3`): `155↔2637` (`0.329 km`), `242↔2531` (`0.450 km`), `153↔320` (`0.465 km`), `204↔320` (`0.478 km`), `151↔202` (`0.484 km`), `152↔202` (`0.491 km`), `320↔2536` (`0.493 km`). Verified `0` same-line edges & `0` overlap with `A_bin.npy`; passed `validate_matrix.py --type walk`. |
 | **2026-12-07** | Phase 2 Master Graph Verification Completed *(Srinjinee Mitra)* | Implemented `src/graphs/verify_all_graphs.py` and verified all `7` static `266 × 266` `float32` matrices (`A_track`, `A_transfer`, `A_bin`, `A_type`, `A_dist`, `A_walk`, `A_sim_train`). All `7` single-matrix checks and all `7` cross-matrix invariants passed (`0` `track↔transfer` overlap; `A_bin == clip(A_track + A_transfer)`; `A_type` & `A_dist` support `== A_bin`; `0` `walk↔bin` overlap; `1` connected component across `A_bin`, `A_type`, `A_dist`, `A_sim_train`, and `A_bin + A_walk` = `306` undirected edges; `1,581` non-physical twins in `A_sim_train`). Generated `processed/graphs/graph_summary.json` and `processed/graphs/seoul_graph_sanity_check.png`. |
+| **2026-12-07** | Phase 2 Code Review & Deep-Dive Phase 3 Architecture Reference *(Pranay De)* | Independently ran `verify_all_graphs.py` (`PASS`), visually inspected `seoul_graph_sanity_check.png` (`0` stray edges), and audited `build_A_sim_train.py` hard leakage guards. Added complete intuitive + technical **Section 6** to `RESEARCH_LOG.md` documenting every Phase 3 detail: 19-slot operating day, exact `2011–2025` arithmetic (`4,383 / 365 / 731` days = `83,277 / 6,935 / 13,889` steps = `104,101` total), flipbook tensor stitching `(104101, 266, 2)`, memory-efficient feature layout (`~225 MB`), all `10` input channels, global train-only z-score scaling & hard leakage guards, 1-hour sliding-window flashcard deck (`83,126` cards → `1,299` batches of `64`/epoch), `H = 19` vs. `H = 3` compatibility, `graph_loader.py`, `metrics.py`, and end-to-end GPU training flow. |
