@@ -1,0 +1,75 @@
+{
+  "num_nodes": 266,
+  "slots_per_day": 19,
+  "year_range": "2011-2025",
+  "total_days": 5479,
+  "total_steps": 104101,
+  "splits": {
+    "train": {
+      "years": "2011-2022",
+      "start_idx": 0,
+      "end_idx": 83277,
+      "steps": 83277
+    },
+    "val": {
+      "years": "2023",
+      "start_idx": 83277,
+      "end_idx": 90212,
+      "steps": 6935
+    },
+    "test": {
+      "years": "2024-2025",
+      "start_idx": 90212,
+      "end_idx": 104101,
+      "steps": 13889
+    }
+  },
+  "flow_channels": [
+    "boarding",
+    "alighting"
+  ],
+  "time_feature_channels": [
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_weekend",
+    "is_kr_holiday",
+    "is_covid_restriction"
+  ],
+  "covid_tier_legend": {
+    "0": "Normal (2011-2019 & 2022-06 onward)",
+    "1": "Peak COVID lockdown (2020-02-01 to 2021-12-31)",
+    "2": "Early-2022 curfew/recovery (2022-01-01 to 2022-05-31)"
+  },
+  "covid_tier_step_counts": {
+    "tier_0_normal": 87932,
+    "tier_1_peak_covid": 13300,
+    "tier_2_recovery_covid": 2869
+  },
+  "kr_holiday_steps_total": 4864,
+  "kr_holiday_days_total": 256,
+  "year_step_counts": {
+    "2011": 6935,
+    "2012": 6954,
+    "2013": 6935,
+    "2014": 6935,
+    "2015": 6935,
+    "2016": 6954,
+    "2017": 6935,
+    "2018": 6935,
+    "2019": 6935,
+    "2020": 6954,
+    "2021": 6935,
+    "2022": 6935,
+    "2023": 6935,
+    "2024": 6954,
+    "2025": 6935
+  },
+  "sha256": {
+    "flows.npy": "2339b0dbfe2100d217b48428e26aa4e4da42322bb84df2c5d07578080252186b",
+    "time_feats.npy": "2fb2a76998e05b438cfa5504936359c73e8298dcd21136442dd2b748bb1255c0",
+    "covid_tier.npy": "ac171885223cf0e16c1ffbb073294d72d872caba297635dd0dffa739d3173261",
+    "slot_indices.npy": "5036a3489b0a230dc5aee8c795489a0b1a3e2c0e9f788d94789f0a6a6df0c206"
+  }
+}

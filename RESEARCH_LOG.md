@@ -3,7 +3,7 @@
 
 > **Author / Researcher**: **Pranay De** *(Git handle: `Alhaitham`)*
 > **Workspace**: `d:\MY PROJECTS\FINAL YEAR PROJECT WORK`
-> **Last Updated**: `2026-12-07`
+> **Last Updated**: `2026-12-08`
 > **Project Scope**: **Passenger Onboarding (Boarding Demand) Prediction** on real South Korean transit data (**Seoul Metro Lines 1–8**) using **Spatio-Temporal Graph Neural Networks (STGNNs)**.
 > **Strict Boundary**: Completely separate from `SIH-2026` (`d:\MY PROJECTS\SIH-2026`, synthetic dataset + cross-route optimization), which is strictly frozen and untouched.
 
@@ -255,7 +255,8 @@ Seoul Metro suspends passenger trains overnight (~`01:00–05:00`) for maintenan
 Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_weekend`, `is_kr_holiday`, `is_covid_restriction`) are **identical across all 266 stations** at any time step `t`. Instead of duplicating them `266×` on disk:
 - Save `processed/dataset/flows.npy` → `(104101, 266, 2)` `float32` (`~221.5 MB`)
 - Save `processed/dataset/time_feats.npy` → `(104101, 7)` `float32` (`~2.9 MB`)
-- Save `processed/dataset/loss_weights.npy` → `(104101,)` `float32` (`~0.4 MB`: `0.3–0.5` during COVID, `1.0` normal)
+- Save `processed/dataset/covid_tier.npy` → `(104101,)` `int8` (`~102 KB`: `0`=Normal, `1`=Peak COVID, `2`=Early-2022 Recovery — mapped to `float32` loss weights in RAM so disk files never change!)
+- Save `processed/dataset/slot_indices.npy` (`~102 KB`) & `timestamps.npy` (`~5.2 MB`) for rush-hour grading & plotting
 - Broadcast `time_feats` across all `266` nodes **on the fly inside PyTorch's `__getitem__`** → total disk footprint stays **`~225 MB`** (fits easily on any laptop, Colab, or Kaggle!).
 
 ---
@@ -296,11 +297,11 @@ Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_week
 1. **Stage 1 — Creating the Deck of Flashcards (1-Hour Sliding Window — Systematic, NOT Random)**:
    - Slide a ruler of width `38` consecutive pages (`19` past input pages + `19` future answer pages) forward **1 single hour at a time** across each split:
      ```text
-     Card for t = 133    : Front (Input) = pages [114 .. 132]   | Back (Answer) = pages [133 .. 151]
-     Card for t = 134    : Front (Input) = pages [115 .. 133]   | Back (Answer) = pages [134 .. 152]
-     Card for t = 135    : Front (Input) = pages [116 .. 134]   | Back (Answer) = pages [135 .. 153]
+     Card for t = 152    : Front (Input) = pages [133 .. 151] (+ weekly lag [0 .. 18]) | Back (Answer) = pages [152 .. 170]
+     Card for t = 153    : Front (Input) = pages [134 .. 152] (+ weekly lag [1 .. 19]) | Back (Answer) = pages [153 .. 171]
+     Card for t = 154    : Front (Input) = pages [135 .. 153] (+ weekly lag [2 .. 20]) | Back (Answer) = pages [154 .. 172]
        ...
-     Card for t = 83,258 : Front (Input) = pages [83239..83257] | Back (Answer) = pages [83258..83276]
+     Card for t = 83,258 : Front (Input) = pages [83239..83257] (+ weekly lag [83106..83124]) | Back (Answer) = pages [83258..83276]
      ```
    - **Inside every single card**: the `19` input pages (`t-19 .. t-1`) and `19` future answer pages (`t .. t+18`) are **ALWAYS strictly consecutive** — NEVER shuffled inside a card!
    - **Why slide by 1 hour instead of 1 day?**
@@ -308,21 +309,21 @@ Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_week
      2. Teaches the STGNN to forecast the next 19 hours starting from **ANY hour of the day** (`6 AM`, `10 AM`, `2 PM`, `9 PM`), which is essential for the interactive prototype!
    - **Strict Split-Boundary Lock**: Zero cards ever cross `2022-12-31 → 2023-01-01` or `2023-12-31 → 2024-01-01`.
    - **Exact Deck Sizes (with `L = 19`, `H = 19`, and `133`-slot weekly lag)**:
-     - **Train (`2011–2022`)**: `83,277 − 133 − 19 + 1 =` **`83,126` flashcards** *(or `83,240` without weekly lag)*
-     - **Validation (`2023`)**: `6,935 − 133 − 19 + 1 =` **`6,784` flashcards** *(note: `2023` can optionally use the final 7 days of `2022` as historical lookback ONLY for Jan 1–7, 2023 inputs while keeping targets strictly in `2023`, yielding `6,917` Val cards — zero leakage since `2022` is in the past!)*
-     - **Test (`2024–2025`)**: `13,889 − 133 − 19 + 1 =` **`13,738` flashcards** *(or `13,871` if using Dec 25–31, 2023 as past-only lookback for Jan 1–7, 2024)*
+     - **Train (`2011–2022`)**: `83,277 − (19 + 133) − 19 + 1 =` **`83,107` flashcards** *(starts at `t = 152` so the 19-hour input `[133..151]` has a full valid 19-hour weekly lag `[0..18]`; or `83,240` without weekly lag)*
+     - **Validation (`2023`)**: **`6,917` flashcards** *(uses final 8 days of `2022` strictly as historical `< t` lookback for Jan 1–8, 2023 inputs while keeping targets strictly in `2023` — zero leakage! Optional `strict_self_contained=True` yields `6,765` cards.)*
+     - **Test (`2024–2025`)**: **`13,871` flashcards** *(uses Dec 24–31, 2023 strictly as historical `< t` lookback for Jan 1–8, 2024 inputs; optional `strict_self_contained=True` yields `13,719` cards.)*
 
 2. **Stage 2 — Shuffling & Dealing Mini-Batches (`batch_size = 64`)**:
    - **What `batch_size = 64` ACTUALLY means**: It is **how many flashcards are dealt in ONE hand** (NOT `1 day = 1 batch`, and NOT `64` batches total!).
    - **During Training (`shuffle=True`)**:
-     - PyTorch shuffles all **`83,126` flashcards** at the start of every epoch and deals **`64` random `(Date, Hour)` cards at a time** (without replacement) until the entire deck is empty.
+     - PyTorch shuffles all **`83,107` flashcards** at the start of every epoch and deals **`64` random `(Date, Hour)` cards at a time** (without replacement) until the entire deck is empty.
      - Therefore, **where each picked card starts (`t`) IS random** (e.g., Card 1 = `2014-03-12 08:00`, Card 2 = `2019-11-05 14:00`, Card 3 = `2011-07-09 21:00`, …), while the `19` input hours and `19` future target hours **inside** each card stay strictly sequential!
      - Two adjacent windows (`Sept 17 06:00` and `Sept 17 07:00`) are separate cards and land in **different random batches**.
      - **Why shuffle during training?** Prevents gradient oscillation across seasons/COVID (without shuffling, the model would train on 100 batches of freezing Jan 2011 in a row, then 300 batches of COVID 2020 in a row, forgetting prior regimes). Every shuffled batch of `64` blends winter, summer, weekdays, weekends, rush hours, and off-peak hours cleanly!
    - **During Validation & Test (`shuffle=False`)**: No weights are updated; cards are evaluated cleanly in chronological order.
 
 #### Exact Batch, Update & Memory Math
-- **Batches per Training Epoch (`batch_size = 64`)**: `83,126 ÷ 64 =` **`1,299` batches** (`1,298` batches of `64` + `1` final batch of `54`) = **`1,299` gradient weight updates per epoch**.
+- **Batches per Training Epoch (`batch_size = 64`)**: `83,107 ÷ 64 =` **`1,299` batches** (`1,298` batches of `64` + `1` final batch of `35`) = **`1,299` gradient weight updates per epoch**.
 - **Across `50` Epochs**: `50 × 1,299 =` **`64,950` total weight updates** (with early stopping watching `2023` Validation MAE).
 - **GPU VRAM Flexibility**: If any heavier model (e.g., Hybrid 4 Dynamic Attention) hits `CUDA Out of Memory`, simply reduce `batch_size` from `64 → 32` or `16`. At **live prototype inference**, `batch_size = 1` → input shape `(1, 19, 266, 10)`.
 - **Lazy Slicing (Zero RAM Explosion)**: Pre-saving all `83,126` overlapping `(19, 266, 10)` windows to disk would require `~40 GB`. Instead, PyTorch's `Dataset.__getitem__(idx)` slices `flows[t-19 : t]` and `flows[t : t+19, :, 0]` in microseconds directly from RAM (`< 300 MB` total!).
@@ -407,9 +408,10 @@ W: (64, 19)             │                               │
 - [x] **Final Training Start Year Tie-Breaker**: **`2011–2022`** (`12` train yrs / `2023` val / `2024–2025` test; `15` total years = `5,479` days = `104,101` hourly steps across `266` stations).
 - [x] **Forecasting Horizon (Input → Output)**: **Direct 1-Day (`H = 19` future hourly slots)** — outputs `(266 × 19)` in one shot so the prototype supports selecting any hour/range within 1 day ahead (locked; Phase 3 dataset also supports `H = 3` via a single parameter).
 - [x] **Static Graph Suite (Phase 0–2)**: All 7 static `266 × 266` `.npy` matrices built, cross-verified (`7/7` single + `7/7` cross invariants PASS), and 3D explorer built.
-- [ ] **COVID Training Loss Weight**: Finalize exact down-weight (`0.3` vs. `0.5`) for `2020-02` to `2022-05` (tunable on `2023` Validation).
-- [ ] **Weekly-Lag Feature Toggle**: Confirm including `boarding_last_week` (`t − 133`, recommended for weekday/weekend rhythm) as Channel #3.
-- [ ] **Training Hardware & Model Assignment**: Confirm GPU environment (local NVIDIA GPU / Google Colab / Kaggle) and teammate assignments for Phase 3 & Phase 4!
+- [x] **COVID Training Loss Weight**: Default **Tiered `(0.3, 0.6)`** (`0.3` peak lockdown `2020-02..2021-12`, `0.6` early-2022 recovery `2022-01..2022-05`, `1.0` normal) mapped dynamically **in RAM** from frozen `covid_tier.npy` (`0/1/2`) — 1-line overrideable in Phase 4 notebooks with zero disk edits!
+- [x] **Weekly-Lag Feature Toggle**: Confirmed `use_weekly_lag=True` (`boarding_last_week` at `t − 133`, `F = 10` features) by default.
+- [x] **Phase 3 Pre-Model Tensor & PyTorch Harness**: Completed & verified (`5/5` gates PASS on CPU & RTX 3050 Ti CUDA; `PHASE3_TENSOR_PLAN.md`).
+- [ ] **Phase 4 Model Assignment & Training Hardware**: Assign baseline & STGNN `.ipynb` notebooks across teammates (CPU laptops / Google Colab / Kaggle T4 GPUs / Pranay's local RTX 3050 Ti).
 
 ---
 
@@ -437,3 +439,4 @@ W: (64, 19)             │                               │
 | **2026-12-05** | Phase 1 Track 5 Completed (`A_walk.npy`) *(Srinjinee Mitra)* | Implemented `src/graphs/build_A_walk.py` and generated raw `float32` `(266 × 266)` matrix `processed/graphs/A_walk.npy` (`max_dist = 0.500 km`, `sigma = 0.500 km`). Discovered `7` undirected (`14` directed) non-transfer different-line central-Seoul street-walking links (`0.329–0.493 km`, median `0.478 km`, weights `0.3784–0.6486`, `99.98%` sparse, degree `0/0.05/3`): `155↔2637` (`0.329 km`), `242↔2531` (`0.450 km`), `153↔320` (`0.465 km`), `204↔320` (`0.478 km`), `151↔202` (`0.484 km`), `152↔202` (`0.491 km`), `320↔2536` (`0.493 km`). Verified `0` same-line edges & `0` overlap with `A_bin.npy`; passed `validate_matrix.py --type walk`. |
 | **2026-12-07** | Phase 2 Master Graph Verification Completed *(Srinjinee Mitra)* | Implemented `src/graphs/verify_all_graphs.py` and verified all `7` static `266 × 266` `float32` matrices (`A_track`, `A_transfer`, `A_bin`, `A_type`, `A_dist`, `A_walk`, `A_sim_train`). All `7` single-matrix checks and all `7` cross-matrix invariants passed (`0` `track↔transfer` overlap; `A_bin == clip(A_track + A_transfer)`; `A_type` & `A_dist` support `== A_bin`; `0` `walk↔bin` overlap; `1` connected component across `A_bin`, `A_type`, `A_dist`, `A_sim_train`, and `A_bin + A_walk` = `306` undirected edges; `1,581` non-physical twins in `A_sim_train`). Generated `processed/graphs/graph_summary.json` and `processed/graphs/seoul_graph_sanity_check.png`. |
 | **2026-12-07** | Phase 2 Code Review & Deep-Dive Phase 3 Architecture Reference *(Pranay De)* | Independently ran `verify_all_graphs.py` (`PASS`), visually inspected `seoul_graph_sanity_check.png` (`0` stray edges), and audited `build_A_sim_train.py` hard leakage guards. Added complete intuitive + technical **Section 6** to `RESEARCH_LOG.md` documenting every Phase 3 detail: 19-slot operating day, exact `2011–2025` arithmetic (`4,383 / 365 / 731` days = `83,277 / 6,935 / 13,889` steps = `104,101` total), flipbook tensor stitching `(104101, 266, 2)`, memory-efficient feature layout (`~225 MB`), all `10` input channels, global train-only z-score scaling & hard leakage guards, 1-hour sliding-window flashcard deck (`83,126` cards → `1,299` batches of `64`/epoch), `H = 19` vs. `H = 3` compatibility, `graph_loader.py`, `metrics.py`, and end-to-end GPU training flow. |
+| **2026-12-08** | Phase 3 Tensors & Pre-Model PyTorch Harness Completed *(Pranay De)* | Updated `.gitignore` (GitHub 100 MB safety + untracked `.pyc`), created `requirements_modeling.txt` & `PHASE3_TENSOR_PLAN.md`, fetched & cached `256` official KR national holiday dates (`2011–2025`) via Calendarific v2 REST API (replaced Python-2-only `python-calendarific` wrapper; API key kept strictly in gitignored `.env`), built frozen tensors (`flows.npy` `(104101,266,2)` `221.5 MB`, `time_feats.npy`, `covid_tier.npy` `0/1/2`, train-only `scaler_stats.json`: Boarding `882.70 ± 1151.52`, Alighting `882.33 ± 1207.28`), and implemented `stgnn_dataset.py` (Option 1 Auto-Build + SHA-256 lock + in-RAM tiered COVID weights), `graph_loader.py` (`60/60` CPU+CUDA tests PASS), `metrics.py`, and `verify_phase3.py` (**5/5 Gates PASS**). First Val `2023` Seasonal Naive benchmark to beat: **Overall `MAE = 97.94`, `RMSE = 327.70`, `WAPE = 11.79%` | Peak Rush `MAE = 152.14`, `WAPE = 11.77%`, `UnderPred = 49.3%`**. |

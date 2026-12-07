@@ -1,0 +1,26 @@
+{
+  "fit_split": "train_2011_2022_only",
+  "fit_step_range": [
+    0,
+    83277
+  ],
+  "fit_years": [
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+  ],
+  "scaling_type": "global_zscore",
+  "boarding_mean": 882.6974730406477,
+  "boarding_std": 1151.5228513285278,
+  "alighting_mean": 882.3323204982809,
+  "alighting_std": 1207.2800045353688
+}
