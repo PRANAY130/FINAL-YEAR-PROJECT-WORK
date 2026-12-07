@@ -1,1 +1,48 @@
+# --- Raw Unprocessed Datasets ---
 Korean DataSet/
+
+# --- Phase 3 Large Generated Tensors (GitHub 100 MB safety) ---
+# Auto-rebuilt deterministically via `src/data/build_stgnn_dataset.py` & SHA-256 verified.
+# Note: `processed/dataset/*.json` (scaler_stats.json, dataset_metadata.json)
+# and small `processed/graphs/*.npy` (<300 KB each) REMAIN TRACKED!
+processed/dataset/*.npy
+processed/dataset/*.npz
+processed/dataset/*.pt
+
+# --- Phase 4 Training Checkpoints & Experiment Logs ---
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.ckpt
+runs/
+wandb/
+lightning_logs/
+*events.out.tfevents*
+
+# --- Python Cache & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+ENV/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- IDE & OS Metadata ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+
+# --- Local Secrets / Environment Variables ---
+.env
+.env.*
