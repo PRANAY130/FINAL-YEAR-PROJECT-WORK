@@ -20,7 +20,7 @@
 | **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
-| **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Lead (Pranay) | `[ ] NOT STARTED` |
+| **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Srinjinee Mitra (with Lead Pranay) | `[x] DONE (2026-12-07)` |
 
 > **Parallel Start Rule**: Once **Phase 0** is marked `DONE` and pushed to `main`, **Tracks 1, 2, and 6** can start immediately in parallel! Once Tracks 1 & 2 merge to `main`, **Track 3** runs and immediately unlocks **Tracks 4 and 5** in parallel.
 
@@ -154,8 +154,8 @@ flowchart TD
 
 ---
 
-### Phase 2 — Master Integration & Final Verification *(Lead)*
-- [ ] Create & run `src/graphs/verify_all_graphs.py` once all 7 `.npy` files are merged to `main`
-- [ ] Verify all cross-matrix invariants (`A_bin == clip(A_track + A_transfer)`, `A_dist` non-zero mask `== A_bin`, `A_walk` disjoint from `A_bin`, `connected_components == 1`)
-- [ ] Generate `processed/graphs/graph_summary.json` & combined `processed/graphs/seoul_graph_sanity_check.png`
-- [ ] Update `RESEARCH_LOG.md` with verified final matrix stats
+### Phase 2 — Master Integration & Final Verification *(Completed `2026-12-07`)*
+- [x] Create & run `src/graphs/verify_all_graphs.py` once all 7 `.npy` files are merged to `main`
+- [x] Verify all cross-matrix invariants (`A_bin == clip(A_track + A_transfer)`, `A_dist` non-zero mask `== A_bin`, `A_walk` disjoint from `A_bin`, `connected_components == 1`)
+- [x] Generate `processed/graphs/graph_summary.json` & combined `processed/graphs/seoul_graph_sanity_check.png`
+- [x] Update `RESEARCH_LOG.md` with verified final matrix stats

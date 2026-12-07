@@ -1,0 +1,287 @@
+{
+  "metadata": {
+    "num_nodes": 266,
+    "station_index": "processed/station_index.json",
+    "all_single_validations_passed": true,
+    "all_cross_invariants_passed": true,
+    "overall_phase2_passed": true
+  },
+  "cross_matrix_metrics": {
+    "track_transfer_overlap_undirected": 0,
+    "walk_bin_overlap_undirected": 0,
+    "physical_union_undirected_edges": 299,
+    "physical_plus_walk_undirected_edges": 306,
+    "sim_train_physical_overlap_undirected": 106,
+    "sim_train_non_physical_twins_undirected": 1581,
+    "connected_components": {
+      "A_bin": 1,
+      "A_type": 1,
+      "A_dist": 1,
+      "A_sim_train": 1,
+      "A_bin_plus_A_walk": 1
+    }
+  },
+  "invariant_checks": [
+    {
+      "name": "track_transfer_disjoint",
+      "passed": true,
+      "detail": "Overlap between A_track and A_transfer = 0 undirected edge(s)"
+    },
+    {
+      "name": "bin_equals_track_plus_transfer",
+      "passed": true,
+      "detail": "A_bin matches clip(A_track + A_transfer, 0, 1): True (299 undirected edges)"
+    },
+    {
+      "name": "type_matches_bin_and_weights",
+      "passed": true,
+      "detail": "Support==A_bin: True, rail_w==1.0: True, transfer_w=[0.6]"
+    },
+    {
+      "name": "dist_support_matches_bin",
+      "passed": true,
+      "detail": "A_dist non-zero mask matches A_bin exactly: True"
+    },
+    {
+      "name": "walk_disjoint_and_cross_line",
+      "passed": true,
+      "detail": "Overlap with A_bin = 0, same-line walk edges = 0"
+    },
+    {
+      "name": "single_connected_component",
+      "passed": true,
+      "detail": "Connected components = {'A_bin': 1, 'A_type': 1, 'A_dist': 1, 'A_sim_train': 1, 'A_bin_plus_A_walk': 1}"
+    },
+    {
+      "name": "sim_train_adds_non_physical_twins",
+      "passed": true,
+      "detail": "A_sim_train non-adjacent twins vs A_bin = 1581 (physical overlap = 106)"
+    }
+  ],
+  "matrices": {
+    "A_track.npy": {
+      "type": "track",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 260,
+      "directed_edges": 520,
+      "same_line_edges": 260,
+      "cross_line_edges": 0,
+      "sparsity_pct": 99.2651,
+      "connected_components": 8,
+      "degree": {
+        "min": 1,
+        "mean": 1.9549,
+        "max": 3
+      },
+      "weight": {
+        "min": 1.0,
+        "median": 1.0,
+        "mean": 1.0,
+        "max": 1.0
+      },
+      "distance_km": {
+        "min": 0.5567,
+        "median": 0.9481,
+        "mean": 1.0614,
+        "max": 2.5335
+      }
+    },
+    "A_transfer.npy": {
+      "type": "transfer",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 39,
+      "directed_edges": 78,
+      "same_line_edges": 0,
+      "cross_line_edges": 39,
+      "sparsity_pct": 99.8898,
+      "connected_components": 229,
+      "degree": {
+        "min": 0,
+        "mean": 0.2932,
+        "max": 2
+      },
+      "weight": {
+        "min": 1.0,
+        "median": 1.0,
+        "mean": 1.0,
+        "max": 1.0
+      },
+      "distance_km": {
+        "min": 0.0,
+        "median": 0.1301,
+        "mean": 0.2058,
+        "max": 1.4615
+      }
+    },
+    "A_bin.npy": {
+      "type": "bin",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 299,
+      "directed_edges": 598,
+      "same_line_edges": 260,
+      "cross_line_edges": 39,
+      "sparsity_pct": 99.1548,
+      "connected_components": 1,
+      "degree": {
+        "min": 1,
+        "mean": 2.2481,
+        "max": 4
+      },
+      "weight": {
+        "min": 1.0,
+        "median": 1.0,
+        "mean": 1.0,
+        "max": 1.0
+      },
+      "distance_km": {
+        "min": 0.0,
+        "median": 0.921,
+        "mean": 0.9498,
+        "max": 2.5335
+      }
+    },
+    "A_type.npy": {
+      "type": "type",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 299,
+      "directed_edges": 598,
+      "same_line_edges": 260,
+      "cross_line_edges": 39,
+      "sparsity_pct": 99.1548,
+      "connected_components": 1,
+      "degree": {
+        "min": 1,
+        "mean": 2.2481,
+        "max": 4
+      },
+      "weight": {
+        "min": 0.6,
+        "median": 1.0,
+        "mean": 0.947826,
+        "max": 1.0
+      },
+      "distance_km": {
+        "min": 0.0,
+        "median": 0.921,
+        "mean": 0.9498,
+        "max": 2.5335
+      }
+    },
+    "A_dist.npy": {
+      "type": "dist",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 299,
+      "directed_edges": 598,
+      "same_line_edges": 260,
+      "cross_line_edges": 39,
+      "sparsity_pct": 99.1548,
+      "connected_components": 1,
+      "degree": {
+        "min": 1,
+        "mean": 2.2481,
+        "max": 4
+      },
+      "weight": {
+        "min": 0.029548,
+        "median": 0.627862,
+        "mean": 0.603447,
+        "max": 1.0
+      },
+      "distance_km": {
+        "min": 0.0,
+        "median": 0.921,
+        "mean": 0.9498,
+        "max": 2.5335
+      }
+    },
+    "A_walk.npy": {
+      "type": "walk",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 7,
+      "directed_edges": 14,
+      "same_line_edges": 0,
+      "cross_line_edges": 7,
+      "sparsity_pct": 99.9802,
+      "connected_components": 259,
+      "degree": {
+        "min": 0,
+        "mean": 0.0526,
+        "max": 3
+      },
+      "weight": {
+        "min": 0.378424,
+        "median": 0.400659,
+        "mean": 0.438212,
+        "max": 0.648606
+      },
+      "distance_km": {
+        "min": 0.329,
+        "median": 0.4782,
+        "mean": 0.4556,
+        "max": 0.4929
+      }
+    },
+    "A_sim_train.npy": {
+      "type": "sim_train",
+      "validation_passed": true,
+      "shape": [
+        266,
+        266
+      ],
+      "dtype": "float32",
+      "undirected_edges": 1687,
+      "directed_edges": 3374,
+      "same_line_edges": 337,
+      "cross_line_edges": 1350,
+      "sparsity_pct": 95.2315,
+      "connected_components": 1,
+      "degree": {
+        "min": 8,
+        "mean": 12.6842,
+        "max": 31
+      },
+      "weight": {
+        "min": 0.15709,
+        "median": 0.476363,
+        "mean": 0.576916,
+        "max": 0.994306
+      },
+      "distance_km": {
+        "min": 0.0,
+        "median": 8.2431,
+        "mean": 9.4445,
+        "max": 33.8723
+      }
+    }
+  }
+}
