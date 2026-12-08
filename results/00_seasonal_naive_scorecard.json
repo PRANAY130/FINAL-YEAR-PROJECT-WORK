@@ -1,6 +1,6 @@
 {
   "schema_version": "phase4_scorecard_v1",
-  "saved_at_utc": "2026-12-08T16:39:13.308128+00:00",
+  "saved_at_utc": "2026-12-08T19:43:23.709670+00:00",
   "run_name": "00_seasonal_naive",
   "model_name": "SeasonalNaive_7d",
   "is_stgnn": false,
@@ -20,6 +20,8 @@
       "MAE": 97.9392,
       "RMSE": 327.7046,
       "WAPE_pct": 11.7937,
+      "Accuracy_pct": 88.2063,
+      "R2_pct": 90.5747,
       "sMAPE_pct": 14.3597,
       "under_prediction_rate_pct": 50.0
     },
@@ -28,6 +30,8 @@
         "MAE": 97.9597,
         "RMSE": 327.6956,
         "WAPE_pct": 11.7988,
+        "Accuracy_pct": 88.2012,
+        "R2_pct": 90.5749,
         "sMAPE_pct": 14.3722,
         "under_prediction_rate_pct": 50.01
       },
@@ -35,6 +39,8 @@
         "MAE": 97.9561,
         "RMSE": 327.6891,
         "WAPE_pct": 11.7983,
+        "Accuracy_pct": 88.2017,
+        "R2_pct": 90.5752,
         "sMAPE_pct": 14.3699,
         "under_prediction_rate_pct": 50.0
       },
@@ -42,6 +48,8 @@
         "MAE": 97.953,
         "RMSE": 327.6869,
         "WAPE_pct": 11.7979,
+        "Accuracy_pct": 88.2021,
+        "R2_pct": 90.5753,
         "sMAPE_pct": 14.368,
         "under_prediction_rate_pct": 49.99
       },
@@ -49,6 +57,8 @@
         "MAE": 97.9504,
         "RMSE": 327.6832,
         "WAPE_pct": 11.7966,
+        "Accuracy_pct": 88.2034,
+        "R2_pct": 90.5751,
         "sMAPE_pct": 14.3645,
         "under_prediction_rate_pct": 49.99
       },
@@ -56,6 +66,8 @@
         "MAE": 97.9437,
         "RMSE": 327.7055,
         "WAPE_pct": 11.7934,
+        "Accuracy_pct": 88.2066,
+        "R2_pct": 90.5744,
         "sMAPE_pct": 14.3572,
         "under_prediction_rate_pct": 49.99
       },
@@ -63,6 +75,8 @@
         "MAE": 97.9243,
         "RMSE": 327.8896,
         "WAPE_pct": 11.7887,
+        "Accuracy_pct": 88.2113,
+        "R2_pct": 90.5666,
         "sMAPE_pct": 14.3532,
         "under_prediction_rate_pct": 50.03
       }
@@ -72,6 +86,8 @@
         "MAE": 142.908,
         "RMSE": 486.7906,
         "WAPE_pct": 11.7619,
+        "Accuracy_pct": 88.2381,
+        "R2_pct": 86.9943,
         "sMAPE_pct": 16.0127,
         "under_prediction_rate_pct": 48.86
       },
@@ -79,6 +95,8 @@
         "MAE": 158.2911,
         "RMSE": 563.5082,
         "WAPE_pct": 11.7735,
+        "Accuracy_pct": 88.2265,
+        "R2_pct": 89.8613,
         "sMAPE_pct": 14.1588,
         "under_prediction_rate_pct": 49.66
       },
@@ -86,6 +104,8 @@
         "MAE": 152.1379,
         "RMSE": 534.1451,
         "WAPE_pct": 11.7691,
+        "Accuracy_pct": 88.2309,
+        "R2_pct": 89.077,
         "sMAPE_pct": 14.9004,
         "under_prediction_rate_pct": 49.34
       }
@@ -99,6 +119,8 @@
       "MAE": 108.8821,
       "RMSE": 367.0291,
       "WAPE_pct": 12.6577,
+      "Accuracy_pct": 87.3423,
+      "R2_pct": 88.7623,
       "sMAPE_pct": 14.964,
       "under_prediction_rate_pct": 49.92
     },
@@ -107,6 +129,8 @@
         "MAE": 108.8999,
         "RMSE": 367.0427,
         "WAPE_pct": 12.6662,
+        "Accuracy_pct": 87.3338,
+        "R2_pct": 88.757,
         "sMAPE_pct": 14.9787,
         "under_prediction_rate_pct": 49.91
       },
@@ -114,6 +138,8 @@
         "MAE": 108.8994,
         "RMSE": 367.0393,
         "WAPE_pct": 12.6658,
+        "Accuracy_pct": 87.3342,
+        "R2_pct": 88.757,
         "sMAPE_pct": 14.9773,
         "under_prediction_rate_pct": 49.91
       },
@@ -121,6 +147,8 @@
         "MAE": 108.9082,
         "RMSE": 367.0431,
         "WAPE_pct": 12.6658,
+        "Accuracy_pct": 87.3342,
+        "R2_pct": 88.7573,
         "sMAPE_pct": 14.9764,
         "under_prediction_rate_pct": 49.91
       },
@@ -128,6 +156,8 @@
         "MAE": 108.9127,
         "RMSE": 367.0456,
         "WAPE_pct": 12.6638,
+        "Accuracy_pct": 87.3362,
+        "R2_pct": 88.7583,
         "sMAPE_pct": 14.9716,
         "under_prediction_rate_pct": 49.9
       },
@@ -135,6 +165,8 @@
         "MAE": 108.8548,
         "RMSE": 366.9869,
         "WAPE_pct": 12.6533,
+        "Accuracy_pct": 87.3467,
+        "R2_pct": 88.7646,
         "sMAPE_pct": 14.9591,
         "under_prediction_rate_pct": 49.92
       },
@@ -142,6 +174,8 @@
         "MAE": 108.8541,
         "RMSE": 367.2017,
         "WAPE_pct": 12.6487,
+        "Accuracy_pct": 87.3513,
+        "R2_pct": 88.7596,
         "sMAPE_pct": 14.951,
         "under_prediction_rate_pct": 49.93
       }
@@ -151,6 +185,8 @@
         "MAE": 174.6052,
         "RMSE": 559.6829,
         "WAPE_pct": 14.2805,
+        "Accuracy_pct": 85.7195,
+        "R2_pct": 82.5464,
         "sMAPE_pct": 18.3451,
         "under_prediction_rate_pct": 48.45
       },
@@ -158,6 +194,8 @@
         "MAE": 180.6046,
         "RMSE": 633.0876,
         "WAPE_pct": 13.0235,
+        "Accuracy_pct": 86.9765,
+        "R2_pct": 87.7574,
         "sMAPE_pct": 15.2388,
         "under_prediction_rate_pct": 49.56
       },
@@ -165,6 +203,8 @@
         "MAE": 178.2048,
         "RMSE": 604.7958,
         "WAPE_pct": 13.4888,
+        "Accuracy_pct": 86.5112,
+        "R2_pct": 86.3955,
         "sMAPE_pct": 16.4813,
         "under_prediction_rate_pct": 49.12
       }

@@ -92,6 +92,10 @@ def _core_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     rmse = float(np.sqrt(np.mean(diff ** 2)))
     denom_wape = float(np.sum(np.abs(yt)))
     wape_pct = float((np.sum(abs_err) / denom_wape) * 100.0) if denom_wape > 0 else 0.0
+    accuracy_pct = max(0.0, 100.0 - wape_pct)
+    ss_res = float(np.sum(diff ** 2))
+    ss_tot = float(np.sum((yt - np.mean(yt)) ** 2))
+    r2_pct = float((1.0 - ss_res / ss_tot) * 100.0) if ss_tot > 0 else 0.0
     smape_denom = np.abs(yt) + np.abs(yp) + 1e-6
     smape_pct = float(np.mean(2.0 * abs_err / smape_denom) * 100.0)
     under_pred_pct = float(np.mean(yp < yt) * 100.0)
@@ -100,6 +104,8 @@ def _core_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
         "MAE": round(mae, 4),
         "RMSE": round(rmse, 4),
         "WAPE_pct": round(wape_pct, 4),
+        "Accuracy_pct": round(accuracy_pct, 4),
+        "R2_pct": round(r2_pct, 4),
         "sMAPE_pct": round(smape_pct, 4),
         "under_prediction_rate_pct": round(under_pred_pct, 2),
     }
