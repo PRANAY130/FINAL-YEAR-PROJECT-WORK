@@ -1,0 +1,198 @@
+# Phase 4 — Team Implementation Guide (Zero-Merge-Conflict Playbook)
+
+> **Project**: Passenger Onboarding Prediction for Fleet Minimization (Seoul Metro Lines 1–8, `266` Stations, `2011–2025`)  
+> **Team Lead**: Pranay De · **Full Research Log**: `RESEARCH_LOG.md` · **Master Dashboard**: `PHASE4_MODELING_PLAN.md`  
+> **Read This First**: Phases 0–3 & 4.0 are **100% done**. You do **NOT** need to clean CSVs, build adjacency matrices, fetch holidays, or write sliding windows — just import our Phase 3 loaders and focus 100% on building & tuning your assigned model(s)!
+
+---
+
+## 1. What Is Already Ready for You (1-Line Imports)
+
+| What You Need | Ready-Made Function | Exact Output |
+| :--- | :--- | :--- |
+| **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,107` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 10)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)` |
+| **Normalized Graphs** | `from src.models.graph_loader import load_graphs` | Loads & normalizes any of our `10` static/hybrid presets (`none`, `bin`, `type`, `dist`, `sim_train`, `hybrid_dist_sim`, `hybrid_dist_adp`, `hybrid_triple`, `hybrid_dynamic`, `hybrid_multiphys`) in `symmetric`, `bidirectional`, or `sparse_pyg` format straight onto your GPU/CPU. |
+| **Loss & Grading** | `from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions` | Shared COVID-weighted loss (`"huber"` or `"mae"`) + real-passenger scorecard (**Overall MAE/RMSE/WAPE/sMAPE**, **Multi-Horizon `+1h..+19h`**, and **Morning/Evening Rush-Hour MAE & Under-Prediction Rate**). |
+| **Auto-Ranking Saves** | `from src.models.checkpoint_manager import ...` | Auto-saves to Google Drive (`My Drive/FYP_SeoulMetro/checkpoints/`) on Colab or local `checkpoints/`. Keeps your #1 best trial in `best_models/` and archives older trials + `last_resume.pt` in `other_models/<model_key>/`. |
+
+### Baseline Floor Every Model Must Beat *(Already Computed in `results/00_seasonal_naive_scorecard.json`)*
+- **Seasonal Naive (`y_hat = same hour 7 days ago`)**:
+  - **Val (`2023`)**: Overall **`MAE = 97.94`**, `RMSE = 327.70`, `WAPE = 11.79%` | Peak Rush **`MAE = 152.14`**, `UnderPred = 49.3%`
+  - **Test (`2024–2025`)**: Overall **`MAE = 108.88`**, `RMSE = 367.03`, `WAPE = 12.66%` | Peak Rush **`MAE = 178.20`**, `UnderPred = 49.1%`
+
+---
+
+## 2. The 4 Non-Negotiable Team Rules
+
+1. **ZERO Merge Conflicts (Exclusive File Ownership)**:
+   - ONLY create/edit the **exact files listed in your Track row below** (`.ipynb`, `src/models/<your_model>.py`, `results/<your>_scorecard.json`).
+   - **NEVER edit** `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` *(strictly read-only!)*, `src/data/*`, `graph_loader.py`, `metrics.py`, `checkpoint_manager.py`, or any `.md` file (`PHASE4_MODELING_PLAN.md`, `RESEARCH_LOG.md`, `PROJECT_CONTEXT.md` are **Lead-Only**).
+2. **100% Freedom to Tweak Your Model ("Lock the Exam, Free the Model")**:
+   - You are completely free to tune your architecture (`hidden_dim`, layers, dropout, heads), optimizer, learning rate, scheduler, `batch_size`, epochs, and training tricks inside your own `.ipynb`.
+3. **NEVER Cheat on Test (`2024–2025`)**:
+   - Watch **ONLY `Val (2023)` MAE** while tuning and early stopping.
+   - Run **`Test (2024–2025)` ONCE** at the very end on your final loaded `<model_key>_best.pt`!
+4. **NEVER Commit Heavy Weights or Tensors**:
+   - `.pt` checkpoints and `processed/dataset/*.npy` are gitignored. Push ONLY your `.ipynb`, `src/models/<model>.py`, and tiny `results/*_scorecard.json`, and send your winning `<model_key>_best.pt` file(s) directly to **Pranay (Team Lead)**.
+   - **NEVER touch `d:\MY PROJECTS\SIH-2026`** or legacy `Project/` files.
+
+---
+
+## 3. Baseline Track + 5 Independent STGNN Tracks *(100% Simultaneous, Zero File Overlap!)*
+
+> **All 5 STGNN Tracks + Baselines start simultaneously on `main`!** Because every track owns completely disjoint filenames, pushing directly to `main` causes **0% merge conflicts** as long as everyone runs `git pull --rebase origin main` before `git push origin main`.
+
+### Separate Baseline Track *(Non-Graph Ceiling — Fast, Outside the 5 STGNN Tracks)*
+| Track | Models & Runs | Exclusive Files Owned | Exact `model_key`s | Hardware |
+| :---: | :--- | :--- | :--- | :--- |
+| **Track 0** *(Baselines)* | **Shared MLP** (`none`) + **Shared GRU** (`none`) *(2 fast runs)* | `notebooks/01_Shared_MLP.ipynb`, `notebooks/02_Shared_GRU.ipynb`, `src/models/mlp.py`, `src/models/gru.py`, `results/01_shared_mlp_scorecard.json`, `results/02_shared_gru_scorecard.json` | `shared_mlp`<br>`shared_gru` | Laptop CPU/GPU or Colab T4 |
+
+### The 5 Independent STGNN Tracks *(1 Dedicated Track Per Teammate!)*
+| STGNN Track | STGNN Model(s) & Runs Owned | Exclusive Files YOU Own *(Nobody Else Touches These!)* | Exact `model_key`s *(For `.pt` Names)* | Recommended Hardware |
+| :---: | :--- | :--- | :--- | :--- |
+| **STGNN Track 1** *(Static Graph Shootout)* | **STGCN** (`symmetric`) on all **4 static graphs**: `bin`, `type`, `dist`, `sim_train` *(4 fast Conv runs)* | • `notebooks/03_STGCN.ipynb`<br>• `src/models/stgcn.py`<br>• `results/03a_stgcn_bin_scorecard.json`<br>• `results/03b_stgcn_type_scorecard.json`<br>• `results/03c_stgcn_dist_scorecard.json`<br>• `results/03d_stgcn_sim_train_scorecard.json` | `stgcn_bin`<br>`stgcn_type`<br>`stgcn_dist`<br>`stgcn_sim_train` | Laptop GPU or Colab T4 |
+| **STGNN Track 2** *(GRU Attention + Pure Adaptive)* | **A3T-GCN** (`symmetric`, `dist`) + **AGCRN** (`none` + learned `A_adp`) *(2 medium GRU-STGNN runs)* | • `notebooks/04_A3TGCN.ipynb`<br>• `notebooks/06_AGCRN.ipynb`<br>• `src/models/a3tgcn.py`<br>• `src/models/agcrn.py`<br>• `results/04_a3tgcn_dist_scorecard.json`<br>• `results/06_agcrn_adp_scorecard.json` | `a3tgcn_dist`<br>`agcrn_adp` | Laptop GPU or Colab T4 |
+| **STGNN Track 3** *(Directional Diffusion — Dedicated!)* | **DCRNN** (`bidirectional`, `dist`) *(1 dedicated heavy/slow Seq2Seq diffusion run + scheduled sampling)* | • `notebooks/05_DCRNN.ipynb`<br>• `src/models/dcrnn.py`<br>• `results/05_dcrnn_dist_scorecard.json` | `dcrnn_dist` | **Colab T4 / Kaggle GPU** *(slowest per epoch)* |
+| **STGNN Track 4** *(Hybrid Champion Suite)* | **Graph WaveNet** (`bidirectional`) on **4 Hybrids**: **Hybrid 1** (`hybrid_dist_sim`), **Hybrid 2** (`hybrid_dist_adp`), **Hybrid 3** (`hybrid_triple`), **Hybrid 5** (`hybrid_multiphys`) | • `notebooks/07_GraphWaveNet.ipynb`<br>• `src/models/graph_wavenet.py`<br>• `results/07a_gwnet_hybrid1_scorecard.json`<br>• `results/07b_gwnet_hybrid2_scorecard.json`<br>• `results/07c_gwnet_hybrid3_scorecard.json`<br>• `results/07d_gwnet_hybrid5_scorecard.json` | `gwnet_hybrid1`<br>`gwnet_hybrid2`<br>`gwnet_hybrid3`<br>`gwnet_hybrid5` | Laptop NVIDIA GPU or Colab T4 |
+| **STGNN Track 5** *(Dynamic Spatial Attn — Dedicated!)* | **ASTGCN** (**Hybrid 4**: `symmetric`, `hybrid_dynamic` = `A_dist + A_dyn(t)`) *(1 dedicated high-VRAM dynamic attention run)* | • `notebooks/08_ASTGCN_Dynamic.ipynb`<br>• `src/models/astgcn.py`<br>• `results/08_astgcn_hybrid4_scorecard.json` | `astgcn_hybrid4` | **Colab T4 (`15 GB`) / Kaggle GPU** *(highest VRAM)* |
+
+---
+
+## 4. Step-by-Step Setup Guide (Choose Your Environment)
+
+### First — Pull Latest `main` Locally (Everyone Does This Once)
+```bash
+git checkout main
+git pull --rebase origin main
+```
+
+### Option A — No NVIDIA GPU? Use Free Google Colab T4 (`15 GB` VRAM) *(Recommended!)*
+> You can use Google Colab either at [colab.research.google.com](https://colab.research.google.com) OR directly inside **VS Code** via the official **`Google Colab`** + **`Jupyter`** extensions (`Select Kernel → Colab → New Colab Server → T4 GPU`).
+
+1. **One-Time GitHub Read-Only Token** *(because our repo is Private)*:
+   - Go to **https://github.com/settings/tokens?type=beta** → **Generate new token** → Repository access: **Only select repositories → `FINAL-YEAR-PROJECT-WORK`** → Permissions → **Contents: Read-only** → copy your `github_pat_...` token.
+   - *(Optional: save it once under Colab Secrets as `GH_TOKEN` so you never have to paste it again!)*
+2. **Verify Setup Using the Read-Only Starter Notebook**:
+   - Open `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` *(do NOT edit it!)*.
+   - Run **Section 2 (Cell 4 — Colab Setup)** **FIRST**: approve the Google Drive mount and paste your `github_pat_...` into the hidden prompt (token is stripped immediately and never stored).
+   - Scroll up and run **Section 1 (Cells 1–3)**: auto-builds all `.npy` tensors (~15–20s) and confirms **`Tesla T4 (15 GB VRAM)`** + `My Drive/FYP_SeoulMetro/checkpoints/`!
+3. **Important**: When you create your own model `.ipynb` and run it on Colab, copy Cell 4 (Colab Setup) + Cell 1 (DataLoaders) into the top of your new notebook — every fresh Colab VM starts with an empty `/content/`.
+4. **Save Your Free Quota**: Always **disconnect/remove the Colab server** when you finish training (`Runtime → Manage sessions → Terminate` or VS Code `Ctrl+Shift+P → Colab: Remove Server`).
+
+### Option B — Local Laptop (NVIDIA GPU or CPU Quick Tests)
+```bash
+pip install -r requirements_modeling.txt
+```
+- Open `notebooks/00_Team_Setup_and_Colab_Starter.ipynb`, select your local `.venv` kernel, and run **Section 1 (Cells 1–3) ONLY** *(skip Section 2 completely!)*.
+
+### Option C — Kaggle Free GPU (`30 hrs/week` T4 / P100)
+- Same exact flow as Colab: enable GPU accelerator in Kaggle settings, run Section 2 → Section 1, and download checkpoints from `/kaggle/working/checkpoints/best_models/`.
+
+---
+
+## 5. Mandatory Model Contract & Recommended Defaults
+
+### Mandatory `nn.Module` Interface *(So Lead Pranay Can Load Every `.pt` Automatically!)*
+Your clean model class in `src/models/<your_model>.py` MUST follow this exact signature:
+- **Input `x`**: `(B, L=19, N=266, F)` where `F=10` by default (`F=9` if `use_alighting=False`).
+- **Output `y_hat`**: `(B, H, N=266)` normalized **Boarding** predictions (`H=19` default; pass `horizon` via `model_kwargs` so `H=3` works too!).
+- **Static graphs**: Pass `supports` from `load_graphs(...)` and store them via `self.register_buffer(...)`.
+
+### Recommended Starting Training Hyperparameters *(Tweak Freely on Val 2023!)*
+- **Loss**: `COVIDWeightedLoss(loss_type="huber", huber_delta=1.0)` *(or test `"mae"` on Val 2023)*
+- **COVID Weight**: Keep default `covid_weight=(0.3, 0.6)` across all Tracks 1–5 for fair comparison!
+- **Optimizer / LR**: `AdamW(lr=1e-3, weight_decay=1e-4)` *(use `lr=5e-4` for Attention/ASTGCN)*
+- **Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` watching **`Val (2023) MAE`**
+- **Stability & Speed**: `clip_grad_norm_(model.parameters(), 5.0)`, `max_epochs=60`, `early_stop_patience=10`, `batch_size=64` (`32` for `ASTGCN`), `seed=42`, and `torch.amp.autocast("cuda")` (`fp16`) on Colab T4 for ~1.8× faster epochs!
+
+---
+
+## 6. Copy-Paste Checkpoint & Scorecard Pattern (For Your Model Notebook)
+
+```python
+import torch
+from src.data.stgnn_dataset import create_dataloaders
+from src.models.graph_loader import load_graphs
+from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions
+from src.models.checkpoint_manager import (
+    build_checkpoint_payload,
+    save_resume_checkpoint,
+    load_resume_checkpoint,
+    finalize_and_rank_run,
+    load_best_checkpoint,
+    save_scorecard,
+)
+
+# 1. During your epoch loop (after validating on val_loader 2023):
+save_resume_checkpoint(
+    model=model, optimizer=optimizer, scheduler=scheduler,
+    model_key="stgcn_dist", epoch=epoch, best_val_mae=best_val_mae,
+)
+if val_mae < best_val_mae:
+    best_val_mae = val_mae
+    best_payload = build_checkpoint_payload(
+        model=model,
+        model_key="stgcn_dist",       # Use the EXACT model_key from Section 3!
+        model_name="STGCN",
+        model_kwargs=MODEL_KWARGS,    # Exact JSON-serializable kwargs to recreate your model
+        graph_mode="dist",
+        graph_norm="symmetric",
+        epoch=epoch,
+        val_mae=best_val_mae,
+        scaler_stats=scaler,
+        run_name="stgcn_dist_trial1",
+    )
+
+# 2. After training finishes -> auto-ranks against all previous tweaks!
+#    Best trial stays in `best_models/<model_key>_best.pt`;
+#    non-winning trials auto-archive into `other_models/<model_key>/runXX_valYY.YY.pt`!
+print(finalize_and_rank_run(best_payload))
+
+# 3. ONLY ONCE all Val (2023) tuning is finished -> grade best checkpoint on Val & Test (2024-2025):
+best_ck = load_best_checkpoint("stgcn_dist", model_cls=STGCN, device=device)
+# ... predict on val_loader & test_loader, apply inverse_scale_boarding(..., scaler), evaluate_predictions(...) ...
+
+save_scorecard(
+    run_name="03c_stgcn_dist",        # Matches your exact filename in Section 3 (adds `_scorecard.json`)
+    model_name="STGCN",
+    is_stgnn=True,
+    graph_mode="dist",
+    graph_norm="symmetric",
+    val_metrics=val_scorecard,
+    test_metrics=test_scorecard,
+    hyperparams=MODEL_KWARGS,
+    owner="Your Name",
+)
+```
+
+---
+
+## 7. Track-Specific Quick Tips
+
+- **Track 0 (`MLP` & `GRU` Baselines)**: Reshape `x` from `(B, L, N, F)` → `(B * N, L, F)` so one shared MLP/GRU runs across all 266 stations cleanly, then reshape output back to `(B, H, N)`.
+- **STGNN Track 1 (`STGCN`)**: Loop cleanly over `["bin", "type", "dist", "sim_train"]` with `load_graphs(mode=m, norm="symmetric", device=device)`. Use 2 ST-Conv blocks (Gated Temporal 1D Conv + Spatial GCN + Residual + LayerNorm/BatchNorm).
+- **STGNN Track 2 (`A3T-GCN` & `AGCRN`)**: `A3T-GCN` pairs `symmetric` (`dist`) GCN + GRU + temporal attention over the 19 hidden states; `AGCRN` uses `mode="none"` + trainable node embeddings `E (266, d)` for both learned `A_adp` and node-adaptive weights.
+- **STGNN Track 3 (`DCRNN`)**: Run on **Colab T4 / Kaggle** with `fp16` AMP! Uses `norm="bidirectional"` (`P_fwd, P_bwd`) diffusion inside Seq2Seq GRU with scheduled sampling (decay teacher forcing across epochs).
+- **STGNN Track 4 (`Graph WaveNet`)**: Loop over `["hybrid_dist_sim", "hybrid_dist_adp", "hybrid_triple", "hybrid_multiphys"]` with `norm="bidirectional"`. When `graphs["use_adaptive"]` is `True`, append learned `A_adp = Softmax(ReLU(E1 @ E2.T))` (`E1, E2` of shape `(266, 10)`) to the support list inside the parallel diffusion layer!
+- **STGNN Track 5 (`ASTGCN / Hybrid 4`)**: Run on **Colab T4 (`15 GB` VRAM)** with `mode="hybrid_dynamic"`, `batch_size=32`, `lr=5e-4`, and `fp16` AMP so `(B, 19, 266, 266)` dynamic spatial attention maps stay comfortably inside VRAM.
+
+---
+
+## 8. How to Push Directly to `main` *(Zero-Conflict Delivery Checklist)*
+
+Before pushing, verify:
+- [ ] Trained & tuned **strictly on `Val (2023)`**; evaluated **once** on `Test (2024–2025)` using `best_models/<model_key>_best.pt`.
+- [ ] Notebook prints **1 clean line per epoch** (no giant `tqdm` spam!) + plots training curve & sample station predictions (`Gangnam` / `Seoul Station`).
+- [ ] Clean `nn.Module` class saved in your `src/models/<your_model>.py`.
+- [ ] Scorecard saved in `results/<your_run>_scorecard.json` *(if trained on Colab, download it from `My Drive/FYP_SeoulMetro/results/` into your local `results/` folder!)*.
+
+Then push **ONLY your own files directly to `main`** *(ALWAYS run `git pull --rebase origin main` right before pushing — NEVER run `git add .` blindly!)*:
+```bash
+git status
+git add notebooks/<your>.ipynb src/models/<your_model>.py results/<your>_scorecard.json
+git commit -m "feat(phase4): add Track X <ModelName> notebook, model class, and scorecard"
+git pull --rebase origin main
+git push origin main
+```
+- Because every teammate only touches their own exclusive filenames, **`git pull --rebase origin main`** pulls teammates' new files alongside yours with **0% merge conflicts**!
+- Finally, send your winning **`<model_key>_best.pt`** file(s) from `My Drive/FYP_SeoulMetro/checkpoints/best_models/` (or local `checkpoints/best_models/`) directly to **Pranay (Team Lead)**!

@@ -103,37 +103,74 @@ flowchart TD
 | **4.0c** | `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` | **Strictly read-only** onboarding & verification notebook (Section 1: Local tensor build/load/inspect FIRST; Section 2: Optional Colab T4/Kaggle setup) | Lead (Pranay) | `[x] DONE (2026-12-08)` |
 | **4.0d** | `results/00_seasonal_naive_scorecard.json` | Record `Val (2023)` (`MAE=97.94`, `Peak=152.14`) + `Test (2024–2025)` (`MAE=108.88`, `Peak=178.20`) zero-training Seasonal Naive baseline floor | Lead (Pranay) | `[x] DONE (2026-12-08)` |
 
-### Stage 1 — Non-Graph Baselines *(NOT STGNNs — Proves Spatial Graphs Add Value)*
-| Run ID | Notebook & Model Class | Graph Preset | Hardware | Owner | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **Run 01** | `notebooks/01_Shared_MLP.ipynb` (`src/models/mlp.py`) | `none` | Laptop CPU/GPU | _Assign_ | `[ ] TODO` |
-| **Run 02** | `notebooks/02_Shared_GRU.ipynb` (`src/models/gru.py`) | `none` | Laptop GPU / Colab | _Assign_ | `[ ] TODO` |
+### Stage 1–3 — Baseline Track + 5 Parallel STGNN Tracks *(100% Simultaneous Direct-to-`main`, Zero Merge Conflicts!)*
 
-### Stage 2 — Static-Graph STGNNs *(Tests All 4 Single Static Graphs + RNN/Diffusion Variants)*
-| Run ID | Notebook & Model Class | Graph Preset & Norm | Hardware | Owner | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **Runs 03a–03d** | `notebooks/03_STGCN.ipynb` (`src/models/stgcn.py`) | `symmetric`: **`bin`**, **`type`**, **`dist`**, **`sim_train`** *(4-way static graph shootout!)* | Laptop GPU / Colab | _Assign_ | `[ ] TODO` |
-| **Run 04** | `notebooks/04_A3TGCN.ipynb` (`src/models/a3tgcn.py`) | `symmetric`: **`dist`** | Laptop GPU / Colab | _Assign_ | `[ ] TODO` |
-| **Run 05** | `notebooks/05_DCRNN.ipynb` (`src/models/dcrnn.py`) | `bidirectional`: **`dist`** *(slowest — sequential diffusion GRU)* | **Colab T4 / Kaggle** | _Assign_ | `[ ] TODO` |
+> **How Zero Merge Conflicts Are Guaranteed (Even Pushing Directly to `main`!)**:
+> 1. **Strict Exclusive File Ownership**: Each track owns **100% disjoint filenames** across `notebooks/`, `src/models/`, and `results/`. **Zero teammates ever edit the same file!**
+> 2. **Shared Files Are Strictly Read-Only During Stages 1–3**: Only **Lead (Pranay)** edits `PHASE4_MODELING_PLAN.md`, `PHASE4_TEAM_README.md`, `PROJECT_CONTEXT.md`, `RESEARCH_LOG.md`, `src/data/*`, `src/models/graph_loader.py`, `src/models/metrics.py`, `src/models/checkpoint_manager.py`, and `notebooks/00_Team_Setup_and_Colab_Starter.ipynb`.
+> 3. **Direct-to-`main` Safe Rule**: Stage ONLY your own files and always run **`git pull --rebase origin main`** right before **`git push origin main`**.
 
-### Stage 3 — Adaptive & Hybrid STGNNs *(Core Thesis Showcase — All 5 Hybrids!)*
-| Run ID | Notebook & Model Class | Graph Preset & Norm | Hardware | Owner | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **Run 06** | `notebooks/06_AGCRN.ipynb` (`src/models/agcrn.py`) | `none` + internal **`A_adp`** *(purely data-driven graph)* | Laptop GPU / Colab | _Assign_ | `[ ] TODO` |
-| **Runs 07a–07d** | `notebooks/07_GraphWaveNet.ipynb` (`src/models/graph_wavenet.py`) | `bidirectional`: **Hybrid 1** (`hybrid_dist_sim`), **Hybrid 2** (`hybrid_dist_adp`), **Hybrid 3** (`hybrid_triple`), **Hybrid 5** (`hybrid_multiphys`) | Laptop GPU / Colab | _Assign_ | `[ ] TODO` |
-| **Run 08** | `notebooks/08_ASTGCN_Dynamic.ipynb` (`src/models/astgcn.py`) | `symmetric`: **Hybrid 4** (`hybrid_dynamic` = `A_dist + A_dyn(t)`) *(highest VRAM)* | **Colab T4 (`15 GB`) / Kaggle** | _Assign_ | `[ ] TODO` |
+#### Track 0 — Non-Graph Baselines *(Separate From the 5 STGNN Tracks — Fast Ceiling)*
+| Track | Models & Runs Owned | Exclusive Files Owned | Exact `model_key`s | Best Hardware | Owner | Status |
+| :---: | :--- | :--- | :--- | :--- | :--- | :---: |
+| **Track 0** *(Baselines)* | **Shared MLP** (`none`) + **Shared GRU** (`none`) *(2 fast runs)* | `notebooks/01_Shared_MLP.ipynb`, `notebooks/02_Shared_GRU.ipynb`, `src/models/mlp.py`, `src/models/gru.py`, `results/01_shared_mlp_scorecard.json`, `results/02_shared_gru_scorecard.json` | `shared_mlp`<br>`shared_gru` | Laptop CPU/GPU or Colab T4 | Lead (Pranay) / _Shared_ | `[ ] TODO` |
 
-### Stage 4 — Scientific Ablations on the Champion Model *(Proves D3, D6, D9!)*
-| Run ID | Notebook | What It Tests | Purpose for Final Report | Owner | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **Abl 1** | `notebooks/09_Champion_Ablations.ipynb` | `use_alighting=False` vs. `True` | Quantifies exact boarding MAE drop from past `Alighting` (`D6`) | Lead (Pranay) | `[ ] TODO` |
-| **Abl 2–3** | `notebooks/09_Champion_Ablations.ipynb` | `covid_weight=(0.3, 0.6)` vs. `1.0` vs. `0.0` | Proves tiered COVID down-weighting beats unweighted & hard-drop (`D3`) | Lead (Pranay) | `[ ] TODO` |
-| **Abl 4** | `notebooks/09_Champion_Ablations.ipynb` | `horizon=3` vs. `horizon=19` | Compares 3h specialist vs. 1-day direct model on `+1h..+3h` (`D9`) | Lead (Pranay) | `[ ] TODO` |
+#### The 5 Independent STGNN Tracks *(All 5 Run Simultaneously!)*
+| STGNN Track | STGNN Model(s) & Runs Owned | Exclusive Files Owned *(Nobody Else Touches These!)* | Exact `model_key`s *(For `.pt` Filenames)* | Best Hardware | Owner | Status |
+| :---: | :--- | :--- | :--- | :--- | :--- | :---: |
+| **STGNN Track 1** *(Static Graph Shootout)* | **STGCN** (`symmetric`) across all **4 static graphs**: `bin`, `type`, `dist`, `sim_train` *(4 fast Conv runs)* | • `notebooks/03_STGCN.ipynb`<br>• `src/models/stgcn.py`<br>• `results/03a_stgcn_bin_scorecard.json`<br>• `results/03b_stgcn_type_scorecard.json`<br>• `results/03c_stgcn_dist_scorecard.json`<br>• `results/03d_stgcn_sim_train_scorecard.json` | `stgcn_bin`<br>`stgcn_type`<br>`stgcn_dist`<br>`stgcn_sim_train` | Laptop GPU or Colab T4 | _Teammate 1_ | `[ ] TODO` |
+| **STGNN Track 2** *(GRU Attention + Pure Adaptive)* | **A3T-GCN** (`symmetric`, `dist`) + **AGCRN** (`none` + pure `A_adp`) *(2 medium GRU-STGNN runs)* | • `notebooks/04_A3TGCN.ipynb`<br>• `notebooks/06_AGCRN.ipynb`<br>• `src/models/a3tgcn.py`<br>• `src/models/agcrn.py`<br>• `results/04_a3tgcn_dist_scorecard.json`<br>• `results/06_agcrn_adp_scorecard.json` | `a3tgcn_dist`<br>`agcrn_adp` | Laptop GPU or Colab T4 | _Teammate 2_ | `[ ] TODO` |
+| **STGNN Track 3** *(Directional Diffusion — Dedicated!)* | **DCRNN** (`bidirectional`, `dist`) *(1 dedicated slow Seq2Seq diffusion run)* | • `notebooks/05_DCRNN.ipynb`<br>• `src/models/dcrnn.py`<br>• `results/05_dcrnn_dist_scorecard.json` | `dcrnn_dist` | **Colab T4 / Kaggle GPU** *(slowest per epoch)* | _Teammate 3_ | `[ ] TODO` |
+| **STGNN Track 4** *(Hybrid Champion Suite)* | **Graph WaveNet** (`bidirectional`) across **4 Hybrids**: **Hybrid 1** (`hybrid_dist_sim`), **Hybrid 2** (`hybrid_dist_adp`), **Hybrid 3** (`hybrid_triple`), **Hybrid 5** (`hybrid_multiphys`) | • `notebooks/07_GraphWaveNet.ipynb`<br>• `src/models/graph_wavenet.py`<br>• `results/07a_gwnet_hybrid1_scorecard.json`<br>• `results/07b_gwnet_hybrid2_scorecard.json`<br>• `results/07c_gwnet_hybrid3_scorecard.json`<br>• `results/07d_gwnet_hybrid5_scorecard.json` | `gwnet_hybrid1`<br>`gwnet_hybrid2`<br>`gwnet_hybrid3`<br>`gwnet_hybrid5` | Laptop RTX 3050 Ti or Colab T4 | _Teammate 4_ | `[ ] TODO` |
+| **STGNN Track 5** *(Dynamic Spatial Attn — Dedicated!)* | **ASTGCN** (**Hybrid 4**: `symmetric`, `hybrid_dynamic` = `A_dist + A_dyn(t)`) *(1 dedicated high-VRAM dynamic attention run)* | • `notebooks/08_ASTGCN_Dynamic.ipynb`<br>• `src/models/astgcn.py`<br>• `results/08_astgcn_hybrid4_scorecard.json` | `astgcn_hybrid4` | **Colab T4 (`15 GB`) / Kaggle GPU** *(highest VRAM)* | _Teammate 5_ | `[ ] TODO` |
 
-### Stage 5 — Master Leaderboard, Interpretability & Error Diagnostics
+---
+
+### Stage 4 — Scientific Ablations on the Champion Model *(Lead Pranay — After Track 1–5 Finish)*
+| Run ID | Notebook & Exclusive Output Files | What It Tests | Purpose for Final Report | Owner | Status |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **Abl 1** | `notebooks/09_Champion_Ablations.ipynb` → `results/09a_abl_no_alighting_scorecard.json` | `use_alighting=False` vs. `True` | Quantifies exact boarding MAE drop from past `Alighting` (`D6`) | Lead (Pranay) | `[ ] TODO` |
+| **Abl 2–3** | `notebooks/09_Champion_Ablations.ipynb` → `results/09b_abl_covid_w1_scorecard.json`, `09c_abl_covid_w0_scorecard.json` | `covid_weight=(0.3, 0.6)` vs. `1.0` vs. `0.0` | Proves tiered COVID down-weighting beats unweighted & hard-drop (`D3`) | Lead (Pranay) | `[ ] TODO` |
+| **Abl 4** | `notebooks/09_Champion_Ablations.ipynb` → `results/09d_abl_h3_scorecard.json` | `horizon=3` vs. `horizon=19` | Compares 3h specialist vs. 1-day direct model on `+1h..+3h` (`D9`) | Lead (Pranay) | `[ ] TODO` |
+
+### Stage 5 — Master Leaderboard, Interpretability & Error Diagnostics *(Lead Pranay)*
 | Step | Deliverable | What It Produces | Owner | Status |
 | :---: | :--- | :--- | :--- | :---: |
 | **5.1** | `notebooks/10_Master_Leaderboard_and_Analysis.ipynb` | Auto-compiled Test (`2024–2025`) comparison table (Overall + `+1h/+3h/+6h/+12h/+19h` + Rush-Hour MAE & Under-Prediction Rate), Gangnam/Seoul Station/Hongdae prediction plots, learned `A_adp` edge map vs. real Seoul Metro, and worst-error holiday/station breakdown | Lead (Pranay) | `[ ] TODO` |
+
+---
+
+## 4B. Zero-Merge-Conflict Direct-to-`main` Git & Colab Playbook
+
+### Step A — Sync Latest `main` (Run Once Before Starting)
+```bash
+git checkout main
+git pull --rebase origin main
+```
+*(If working on Google Colab, run **Section 2** then **Section 1** of read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` to verify your GPU, Drive mount, and auto-built tensors.)*
+
+### Step B — Mandatory `nn.Module` Interface Contract *(So Lead Can Load Every `.pt`)*
+Every `src/models/<model_name>.py` MUST accept inputs from `train_loader` directly:
+- **Input `x`**: `torch.Tensor` of shape `(B, L=19, N=266, F=10)` *(or `F=9` if `use_alighting=False`)*
+- **Output `y_hat`**: `torch.Tensor` of shape `(B, H=19, N=266)` *(normalized Boarding ONLY — pass `horizon` via `model_kwargs` so `H=3` works too!)*
+- **Static graphs**: Pass `supports` inside `__init__` or register via `self.register_buffer(...)` from `load_graphs(...)`.
+
+### Step C — Train & Auto-Rank Checkpoints Freely Inside Your `.ipynb`
+- Experiment with as many tweaks as you like (Run 1, Run 2, Run 3, ...) strictly watching **`Val (2023) MAE`**.
+- Call `save_resume_checkpoint(...)` each epoch (survives Colab disconnects!) and `finalize_and_rank_run(...)` at the end of each run (automatically keeps your single best trial in `best_models/<model_key>_best.pt` and archives other trials in `other_models/<model_key>/`).
+- Once ALL tuning is finished, load `best_models/<model_key>_best.pt`, evaluate **ONCE** on `test_loader (2024–2025)`, and call `save_scorecard(...)` to generate `results/<run_id>_scorecard.json`.
+
+### Step D — Push ONLY Your Owned Files Directly to `main` (Zero-Conflict Guarantee!)
+```bash
+git status                           # Verify ONLY your owned .ipynb, .py, and .json appear!
+git add notebooks/<your>.ipynb src/models/<your>.py results/<your>_scorecard.json
+git commit -m "feat(phase4): add Track X <ModelName> notebook, class, and scorecard"
+git pull --rebase origin main        # Pulls teammates' brand-new files cleanly (0% conflicts!)
+git push origin main
+```
+- Send your winning **`<model_key>_best.pt`** file(s) from Google Drive (`My Drive/FYP_SeoulMetro/checkpoints/best_models/`) directly to **Pranay**!
+
+> **Never Run `git add .` Blindly!** Always stage only your own 3 file types (`.ipynb`, `.py`, `.json`) — and NEVER edit `PHASE4_MODELING_PLAN.md`, `PHASE4_TEAM_README.md`, `PROJECT_CONTEXT.md`, `RESEARCH_LOG.md`, or `00_Team_Setup_and_Colab_Starter.ipynb`!
 
 ---
 
