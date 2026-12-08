@@ -10,6 +10,9 @@ processed/dataset/*.npz
 processed/dataset/*.pt
 
 # --- Phase 4 Training Checkpoints & Experiment Logs ---
+checkpoints/**/*.pt
+checkpoints/**/*.pth
+checkpoints/**/*.ckpt
 checkpoints/*.pt
 checkpoints/*.pth
 checkpoints/*.ckpt

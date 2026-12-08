@@ -1,0 +1,173 @@
+{
+  "schema_version": "phase4_scorecard_v1",
+  "saved_at_utc": "2026-12-08T16:39:13.308128+00:00",
+  "run_name": "00_seasonal_naive",
+  "model_name": "SeasonalNaive_7d",
+  "is_stgnn": false,
+  "graph_mode": "none",
+  "graph_norm": "none",
+  "owner": "Pranay De",
+  "hyperparams": {
+    "lag_slots": 133,
+    "horizon": 19
+  },
+  "notes": "Zero-training floor: predicts exact same station & hour 7 days earlier (t - 133).",
+  "val_2023": {
+    "num_samples": 6917,
+    "horizon": 19,
+    "num_nodes": 266,
+    "overall": {
+      "MAE": 97.9392,
+      "RMSE": 327.7046,
+      "WAPE_pct": 11.7937,
+      "sMAPE_pct": 14.3597,
+      "under_prediction_rate_pct": 50.0
+    },
+    "horizons": {
+      "+1h": {
+        "MAE": 97.9597,
+        "RMSE": 327.6956,
+        "WAPE_pct": 11.7988,
+        "sMAPE_pct": 14.3722,
+        "under_prediction_rate_pct": 50.01
+      },
+      "+2h": {
+        "MAE": 97.9561,
+        "RMSE": 327.6891,
+        "WAPE_pct": 11.7983,
+        "sMAPE_pct": 14.3699,
+        "under_prediction_rate_pct": 50.0
+      },
+      "+3h": {
+        "MAE": 97.953,
+        "RMSE": 327.6869,
+        "WAPE_pct": 11.7979,
+        "sMAPE_pct": 14.368,
+        "under_prediction_rate_pct": 49.99
+      },
+      "+6h": {
+        "MAE": 97.9504,
+        "RMSE": 327.6832,
+        "WAPE_pct": 11.7966,
+        "sMAPE_pct": 14.3645,
+        "under_prediction_rate_pct": 49.99
+      },
+      "+12h": {
+        "MAE": 97.9437,
+        "RMSE": 327.7055,
+        "WAPE_pct": 11.7934,
+        "sMAPE_pct": 14.3572,
+        "under_prediction_rate_pct": 49.99
+      },
+      "+19h": {
+        "MAE": 97.9243,
+        "RMSE": 327.8896,
+        "WAPE_pct": 11.7887,
+        "sMAPE_pct": 14.3532,
+        "under_prediction_rate_pct": 50.03
+      }
+    },
+    "rush_hours": {
+      "morning_rush_07_09": {
+        "MAE": 142.908,
+        "RMSE": 486.7906,
+        "WAPE_pct": 11.7619,
+        "sMAPE_pct": 16.0127,
+        "under_prediction_rate_pct": 48.86
+      },
+      "evening_rush_17_20": {
+        "MAE": 158.2911,
+        "RMSE": 563.5082,
+        "WAPE_pct": 11.7735,
+        "sMAPE_pct": 14.1588,
+        "under_prediction_rate_pct": 49.66
+      },
+      "combined_peak_rush": {
+        "MAE": 152.1379,
+        "RMSE": 534.1451,
+        "WAPE_pct": 11.7691,
+        "sMAPE_pct": 14.9004,
+        "under_prediction_rate_pct": 49.34
+      }
+    }
+  },
+  "test_2024_2025": {
+    "num_samples": 13871,
+    "horizon": 19,
+    "num_nodes": 266,
+    "overall": {
+      "MAE": 108.8821,
+      "RMSE": 367.0291,
+      "WAPE_pct": 12.6577,
+      "sMAPE_pct": 14.964,
+      "under_prediction_rate_pct": 49.92
+    },
+    "horizons": {
+      "+1h": {
+        "MAE": 108.8999,
+        "RMSE": 367.0427,
+        "WAPE_pct": 12.6662,
+        "sMAPE_pct": 14.9787,
+        "under_prediction_rate_pct": 49.91
+      },
+      "+2h": {
+        "MAE": 108.8994,
+        "RMSE": 367.0393,
+        "WAPE_pct": 12.6658,
+        "sMAPE_pct": 14.9773,
+        "under_prediction_rate_pct": 49.91
+      },
+      "+3h": {
+        "MAE": 108.9082,
+        "RMSE": 367.0431,
+        "WAPE_pct": 12.6658,
+        "sMAPE_pct": 14.9764,
+        "under_prediction_rate_pct": 49.91
+      },
+      "+6h": {
+        "MAE": 108.9127,
+        "RMSE": 367.0456,
+        "WAPE_pct": 12.6638,
+        "sMAPE_pct": 14.9716,
+        "under_prediction_rate_pct": 49.9
+      },
+      "+12h": {
+        "MAE": 108.8548,
+        "RMSE": 366.9869,
+        "WAPE_pct": 12.6533,
+        "sMAPE_pct": 14.9591,
+        "under_prediction_rate_pct": 49.92
+      },
+      "+19h": {
+        "MAE": 108.8541,
+        "RMSE": 367.2017,
+        "WAPE_pct": 12.6487,
+        "sMAPE_pct": 14.951,
+        "under_prediction_rate_pct": 49.93
+      }
+    },
+    "rush_hours": {
+      "morning_rush_07_09": {
+        "MAE": 174.6052,
+        "RMSE": 559.6829,
+        "WAPE_pct": 14.2805,
+        "sMAPE_pct": 18.3451,
+        "under_prediction_rate_pct": 48.45
+      },
+      "evening_rush_17_20": {
+        "MAE": 180.6046,
+        "RMSE": 633.0876,
+        "WAPE_pct": 13.0235,
+        "sMAPE_pct": 15.2388,
+        "under_prediction_rate_pct": 49.56
+      },
+      "combined_peak_rush": {
+        "MAE": 178.2048,
+        "RMSE": 604.7958,
+        "WAPE_pct": 13.4888,
+        "sMAPE_pct": 16.4813,
+        "under_prediction_rate_pct": 49.12
+      }
+    }
+  }
+}

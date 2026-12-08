@@ -402,7 +402,75 @@ W: (64, 19)             │                               │
 
 ---
 
-## 7. Remaining Open Decisions (Before Phase 3 & Phase 4 Coding)
+## 7. Phase 4 Pre-Modeling Architecture, STGNN Taxonomy & Team Workflow Decisions *(Locked 2026-12-08)*
+
+### 7.1 Complete STGNN Literature Taxonomy (For Final Report & Viva Defense)
+Our benchmark systematically spans **3 of the 4 major temporal STGNN families** and **all 4 spatial graph mechanisms** in transit forecasting literature:
+
+- **By Temporal Engine**:
+  1. **CNN / TCN-Based** *(1D Causal / Dilated Convolutions — parallel & fast)*: `STGCN`, `Graph WaveNet` *(included)*
+  2. **RNN-Based** *(GRU / LSTM with Graph Conv — sequential memory)*: `DCRNN`, `A3T-GCN`, `AGCRN` *(included)*
+  3. **Attention / Transformer-Based** *(Spatial & Temporal Self-Attention)*: `ASTGCN / Spatial Attn` *(included)*
+  4. **Neural ODE-Based** *(Continuous-time $\frac{dh}{dt}$ solvers, e.g., STGODE)*: Excluded as unnecessary for discrete 1-hour operating slots.
+- **By Spatial Graph Mechanism**:
+  1. **Static Pre-Defined** (`STGCN`, `A3T-GCN`, `DCRNN` on `A_bin`, `A_type`, `A_dist`, `A_sim_train`)
+  2. **Purely Adaptive** (`AGCRN` learning `A_adp` from scratch with zero manual map)
+  3. **Hybrid / Multi-Graph** (`Graph WaveNet` across **Hybrids 1, 2, 3, and 5**)
+  4. **Dynamic Time-Varying** (`ASTGCN / Spatial Attn` recomputing `A_dyn(t)` per hour — **Hybrid 4**)
+- **By Graph Convolution Flavor**: Spectral Chebyshev GCN (`symmetric`), Bidirectional Random-Walk Diffusion (`bidirectional`: $P_{\text{fwd}}, P_{\text{bwd}}$), and Spatial Attention (`A_dyn(t)`).
+
+### 7.2 Complete Model Roster, Requirements & Training Difficulty Ladder
+
+| # | Model | STGNN? | Graph Input (`graph_loader.py`) | Training Difficulty & Main Bottleneck | Recommended Hardware |
+| :-: | :--- | :---: | :--- | :--- | :--- |
+| **1** | **Seasonal Naive** *(7-day lag)* | No | `"none"` | Done in Phase 3 (`Val 2023 MAE=97.94`, `Peak=152.14`) | CPU (1s) |
+| **2** | **Shared MLP** | No | `"none"` | Easiest / fastest (nonlinear feature floor, no sequence memory) | Laptop CPU / GPU |
+| **3** | **Shared GRU** | No | `"none"` | Easy (crucial temporal-only baseline isolating spatial graph value) | Laptop GPU / Colab |
+| **4** | **STGCN** | **Yes** | `symmetric` (`bin`, `type`, `dist`, `sim_train`) | Easy / fast (100% parallel 1D Conv; head-to-head static graph selector) | Laptop GPU / Colab |
+| **5** | **Graph WaveNet** *(Champion)* | **Yes** | `bidirectional` (`hybrid_dist_sim`, `hybrid_dist_adp`, `hybrid_triple`, `hybrid_multiphys`) | Easy–Medium (parallel dilated 1D Conv; `Hybrid 3` ~`3×` spatial convs) | Laptop GPU / Colab |
+| **6** | **A3T-GCN** | **Yes** | `symmetric` (`dist`) | Medium (recurrent GRU + temporal rush-hour attention) | Laptop GPU / Colab |
+| **7** | **AGCRN** | **Yes** | `"none"` + internal `A_adp` | Medium (recurrent node-adaptive GRU learning graph from scratch) | Laptop GPU / Colab |
+| **8** | **ASTGCN / Spatial Attn** | **Yes** | `symmetric` (`hybrid_dynamic`) | **Hardest VRAM**: `(B, 19, 266, 266)` dynamic attention tensors | **Colab T4 (`15 GB`) / Kaggle** (`bs=32/64`) |
+| **9** | **DCRNN** | **Yes** | `bidirectional` (`dist`) | **Slowest runtime (`5–10×`)**: 38 sequential recurrent diffusion steps + scheduled sampling | **Colab T4 / Kaggle** |
+
+### 7.3 Why Past `Alighting` Is Included as Input (Viva Summary & Ablation Proof)
+- **Strict Non-Leakage Rule**: Only **past observed `Alighting` (`≤ t`)** enters input `X`; prediction target `Y` is **strictly future `Boarding` ONLY**.
+- **4 Transit Mechanisms**: (1) **Boomerang / Office Accumulation** (morning arrivals at `Gangnam`/`Yeouido` determine evening departure boardings), (2) **Unscheduled Concerts/Events** (pre-event arrivals at `Sports Complex` warn of post-event boarding surges invisible to calendar features), (3) **2–4h Retail/Tourism Waves** (`Hongik Univ.`/`Myeongdong`), and (4) **Transfer-Hub & Neighbor Spillover**.
+- **Scientific Proof**: Phase 4 will run a clean 1-line ablation (`use_alighting=True` vs. `use_alighting=False`) on the champion model to quantify the exact MAE improvement.
+
+### 7.4 Phase 4 Team Autonomy, Colab Setup & Checkpoint Architecture (Locked Decisions)
+1. **"Lock the Exam, Free the Model" Rule (No Rigid `trainer.py`)**:
+   - **Locked (Phase 3)**: Identical `create_dataloaders(...)` splits (`Train 2011–2022`, `Val 2023`, `Test 2024–2025`), `scaler_stats.json`, `load_graphs(...)`, and `evaluate_predictions(...)` scorecard.
+   - **Free (Per-Teammate `.ipynb`)**: Every teammate writes and freely tweaks their own model architecture, optimizer, learning rate, scheduler, `batch_size`, epochs, and custom training tricks (e.g., DCRNN scheduled sampling) inside **their own separate model `.ipynb`** (`1 model = 1 .ipynb` → zero Git merge conflicts).
+   - **Strict Evaluation Discipline**: Tune exclusively on **`Val (2023)`**; run **`Test (2024–2025)` ONCE** on the final best checkpoint.
+2. **Hardware & Google Colab / Kaggle Strategy**:
+   - Teammates without local NVIDIA GPUs train on **Google Colab Free T4 (`15 GB` VRAM)** or **Kaggle (`30 hrs/wk` T4/P100)**. Option 1 Auto-Build regenerates local `.npy` tensors in ~15–20s inside Colab with zero manual uploads and zero API key needed.
+   - Pranay's local **RTX 3050 Ti (`4 GB` VRAM)** handles fast debugging, smoke tests, and lightweight models (`MLP`, `GRU`, `STGCN`, `Graph WaveNet`).
+3. **Dedicated Read-Only Initial Setup Notebook (`notebooks/00_Team_Setup_and_Colab_Starter.ipynb`)**:
+   - Strictly **read-only / untouched reference setup** (nobody trains models inside this file). Covers GPU check, Google Drive mount (`My Drive/FYP_SeoulMetro/`), GitHub clone/pull, safe package install (without overwriting Colab CUDA PyTorch), Phase 3 auto-build & smoke test, and copyable top cells for teammates' separate model notebooks.
+4. **GitHub Logging & Lead-Centric Checkpoint Delivery**:
+   - **Tracked in GitHub**: All `.ipynb` model notebooks (clean 1-line/epoch logs, lightweight plots) + standardized `results/<run_name>_scorecard.json` files.
+   - **Gitignored (`checkpoints/**/*.pt`)**: Heavy `.pt` weights stay out of GitHub (`.gitignore` to be updated from `checkpoints/*.pt` to nested `checkpoints/**/*.pt`). Teammates train in Colab (auto-saving into their Google Drive `My Drive/FYP_SeoulMetro/checkpoints/`) or locally, and **send their final `<model_key>_best.pt` directly to Pranay (Team Lead)** to place into his master folder.
+5. **Clean 2-Level Checkpoint Layout (Auto-Ranking + Colab Resume)**:
+   - Combines **multi-run auto-ranking** (e.g., across 5 hyperparameter tweaks where Run #3 is best, Run #3 automatically stays in `best_models/` while Runs #1, #2, #4, #5 are archived in `other_models/<model_key>/`) with a **single overwritten Colab crash-recovery file** (`last_resume.pt`) — avoiding unnecessary 1-file nested subfolders:
+     ```text
+     checkpoints/
+     ├── best_models/                     # Flat! 1 click = all winning champions, clear filenames
+     │   ├── shared_gru_best.pt
+     │   ├── stgcn_dist_best.pt
+     │   └── gwnet_hybrid_dist_adp_best.pt
+     └── other_models/                    # 1 folder per model (holds resume + non-winning trials)
+         └── stgcn_dist/
+             ├── last_resume.pt           # Single overwritten resume checkpoint (Colab disconnect safety)
+             ├── run01_val72.40.pt        # Non-winning trials automatically archived
+             ├── run02_val70.10.pt
+             └── run04_val68.50.pt
+     ```
+   - **Standard `.pt` Dictionary Payload** (so Pranay can load ANY teammate's `.pt` seamlessly): `{"run_name", "model_name", "model_kwargs", "graph_mode", "graph_norm", "epoch", "val_mae", "scaler_stats", "model_state_dict"}` + clean final `nn.Module` class exported to `src/models/<model_name>.py`.
+
+---
+
+## 8. Remaining Open Decisions (Before Phase 4 Execution)
 
 - [x] **Author Full Name**: **Pranay De** (locked).
 - [x] **Final Training Start Year Tie-Breaker**: **`2011–2022`** (`12` train yrs / `2023` val / `2024–2025` test; `15` total years = `5,479` days = `104,101` hourly steps across `266` stations).
@@ -410,12 +478,14 @@ W: (64, 19)             │                               │
 - [x] **Static Graph Suite (Phase 0–2)**: All 7 static `266 × 266` `.npy` matrices built, cross-verified (`7/7` single + `7/7` cross invariants PASS), and 3D explorer built.
 - [x] **COVID Training Loss Weight**: Default **Tiered `(0.3, 0.6)`** (`0.3` peak lockdown `2020-02..2021-12`, `0.6` early-2022 recovery `2022-01..2022-05`, `1.0` normal) mapped dynamically **in RAM** from frozen `covid_tier.npy` (`0/1/2`) — 1-line overrideable in Phase 4 notebooks with zero disk edits!
 - [x] **Weekly-Lag Feature Toggle**: Confirmed `use_weekly_lag=True` (`boarding_last_week` at `t − 133`, `F = 10` features) by default.
-- [x] **Phase 3 Pre-Model Tensor & PyTorch Harness**: Completed & verified (`5/5` gates PASS on CPU & RTX 3050 Ti CUDA; `PHASE3_TENSOR_PLAN.md`).
-- [ ] **Phase 4 Model Assignment & Training Hardware**: Assign baseline & STGNN `.ipynb` notebooks across teammates (CPU laptops / Google Colab / Kaggle T4 GPUs / Pranay's local RTX 3050 Ti).
+- [x] **Phase 3 Pre-Model Tensor & PyTorch Harness**: Completed, verified (`5/5` gates PASS on CPU & RTX 3050 Ti CUDA, including `idx=0` boundary test; `PHASE3_TENSOR_PLAN.md`), and pushed to `origin/main` (`514437a`).
+- [x] **Phase 4 Team Autonomy, Colab & Checkpoint Architecture**: Locked **"Lock the Exam, Free the Model"** (independent `.ipynb` tweaking per teammate, read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb`, lead-centric `.pt` handoff, and 2-level `best_models/` + `other_models/<model_key>/` auto-ranking & `last_resume.pt` layout).
+- [x] **Phase 4.0 Lead Setup Kit**: Completed & verified (`2026-12-08`) — `.gitignore` (`checkpoints/**/*.pt`), `src/models/checkpoint_manager.py` (5-run auto-ranking + `last_resume.pt` + `save_scorecard`), read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` (Section 1 local tensors first; Section 2 optional Colab/Kaggle setup), `PHASE4_MODELING_PLAN.md`, and `results/00_seasonal_naive_scorecard.json` (`Val 2023 MAE=97.94`, `Test 2024–2025 MAE=108.88`).
+- [ ] **Phase 4 Stages 1–5 Model Execution**: Assign team names to Stages 1–3 in `PHASE4_MODELING_PLAN.md` and train Baselines, Static STGNNs, Adaptive/Hybrid STGNNs, and Champion Ablations.
 
 ---
 
-## 8. Chronological Research Log
+## 9. Chronological Research Log
 
 | Date | Milestone / Topic | Key Outcomes |
 | :--- | :--- | :--- |
@@ -438,5 +508,6 @@ W: (64, 19)             │                               │
 | **2026-12-05** | Phase 1 Track 6 Completed (`A_sim_train.npy`) *(Thirtharaj)* | Implemented `src/graphs/build_A_sim_train.py` strictly on training years `2011–2019` + `2022` (`3,652` days = `69,388` canonical 19-slot hourly steps; zero `2023–2025` val/test leakage; excluded `2020–2021` COVID lockdowns; fixed 2022 curfew NaNs & `2750` blank `Station No`). Computed standardized Pearson correlations (`raw off-diag median = 0.6032`, confirming `R10` over-smoothing risk without pruning), retained row-wise Top-`8` positive twins, and symmetrized via `0.5*(A+A.T)`. Generated `processed/graphs/A_sim_train.npy` (`1,687` undirected edges = `441` mutual + `1,246` one-sided, `95.23%` sparse, degree `8/12.68/31`, `1` connected component, weights `0.1571–0.9943`, `1,581` non-adjacent city twins vs `A_bin.npy`). Verified domain-accurate twins (e.g., `Gangnam↔Sinsa/Jonggak`, `Yeouido↔Gasan Digital/Euljiro 3-ga`, `Hongik Univ.↔Sangsu/Itaewon/Sinchon`, `Gimpo Int'l Airport↔Express Bus Terminal`) and passed `validate_matrix.py --type sim_train`. |
 | **2026-12-05** | Phase 1 Track 5 Completed (`A_walk.npy`) *(Srinjinee Mitra)* | Implemented `src/graphs/build_A_walk.py` and generated raw `float32` `(266 × 266)` matrix `processed/graphs/A_walk.npy` (`max_dist = 0.500 km`, `sigma = 0.500 km`). Discovered `7` undirected (`14` directed) non-transfer different-line central-Seoul street-walking links (`0.329–0.493 km`, median `0.478 km`, weights `0.3784–0.6486`, `99.98%` sparse, degree `0/0.05/3`): `155↔2637` (`0.329 km`), `242↔2531` (`0.450 km`), `153↔320` (`0.465 km`), `204↔320` (`0.478 km`), `151↔202` (`0.484 km`), `152↔202` (`0.491 km`), `320↔2536` (`0.493 km`). Verified `0` same-line edges & `0` overlap with `A_bin.npy`; passed `validate_matrix.py --type walk`. |
 | **2026-12-07** | Phase 2 Master Graph Verification Completed *(Srinjinee Mitra)* | Implemented `src/graphs/verify_all_graphs.py` and verified all `7` static `266 × 266` `float32` matrices (`A_track`, `A_transfer`, `A_bin`, `A_type`, `A_dist`, `A_walk`, `A_sim_train`). All `7` single-matrix checks and all `7` cross-matrix invariants passed (`0` `track↔transfer` overlap; `A_bin == clip(A_track + A_transfer)`; `A_type` & `A_dist` support `== A_bin`; `0` `walk↔bin` overlap; `1` connected component across `A_bin`, `A_type`, `A_dist`, `A_sim_train`, and `A_bin + A_walk` = `306` undirected edges; `1,581` non-physical twins in `A_sim_train`). Generated `processed/graphs/graph_summary.json` and `processed/graphs/seoul_graph_sanity_check.png`. |
-| **2026-12-07** | Phase 2 Code Review & Deep-Dive Phase 3 Architecture Reference *(Pranay De)* | Independently ran `verify_all_graphs.py` (`PASS`), visually inspected `seoul_graph_sanity_check.png` (`0` stray edges), and audited `build_A_sim_train.py` hard leakage guards. Added complete intuitive + technical **Section 6** to `RESEARCH_LOG.md` documenting every Phase 3 detail: 19-slot operating day, exact `2011–2025` arithmetic (`4,383 / 365 / 731` days = `83,277 / 6,935 / 13,889` steps = `104,101` total), flipbook tensor stitching `(104101, 266, 2)`, memory-efficient feature layout (`~225 MB`), all `10` input channels, global train-only z-score scaling & hard leakage guards, 1-hour sliding-window flashcard deck (`83,126` cards → `1,299` batches of `64`/epoch), `H = 19` vs. `H = 3` compatibility, `graph_loader.py`, `metrics.py`, and end-to-end GPU training flow. |
-| **2026-12-08** | Phase 3 Tensors & Pre-Model PyTorch Harness Completed *(Pranay De)* | Updated `.gitignore` (GitHub 100 MB safety + untracked `.pyc`), created `requirements_modeling.txt` & `PHASE3_TENSOR_PLAN.md`, fetched & cached `256` official KR national holiday dates (`2011–2025`) via Calendarific v2 REST API (replaced Python-2-only `python-calendarific` wrapper; API key kept strictly in gitignored `.env`), built frozen tensors (`flows.npy` `(104101,266,2)` `221.5 MB`, `time_feats.npy`, `covid_tier.npy` `0/1/2`, train-only `scaler_stats.json`: Boarding `882.70 ± 1151.52`, Alighting `882.33 ± 1207.28`), and implemented `stgnn_dataset.py` (Option 1 Auto-Build + SHA-256 lock + in-RAM tiered COVID weights), `graph_loader.py` (`60/60` CPU+CUDA tests PASS), `metrics.py`, and `verify_phase3.py` (**5/5 Gates PASS**). First Val `2023` Seasonal Naive benchmark to beat: **Overall `MAE = 97.94`, `RMSE = 327.70`, `WAPE = 11.79%` | Peak Rush `MAE = 152.14`, `WAPE = 11.77%`, `UnderPred = 49.3%`**. |
+| **2026-12-07** | Phase 2 Code Review & Deep-Dive Phase 3 Architecture Reference *(Pranay De)* | Independently ran `verify_all_graphs.py` (`PASS`), visually inspected `seoul_graph_sanity_check.png` (`0` stray edges), and audited `build_A_sim_train.py` hard leakage guards. Added complete intuitive + technical **Section 6** to `RESEARCH_LOG.md` documenting every Phase 3 detail: 19-slot operating day, exact `2011–2025` arithmetic (`4,383 / 365 / 731` days = `83,277 / 6,935 / 13,889` steps = `104,101` total), flipbook tensor stitching `(104101, 266, 2)`, memory-efficient feature layout (`~225 MB`), all `10` input channels, global train-only z-score scaling & hard leakage guards, 1-hour sliding-window flashcard deck (`83,107` cards → `1,299` batches of `64`/epoch), `H = 19` vs. `H = 3` compatibility, `graph_loader.py`, `metrics.py`, and end-to-end GPU training flow. |
+| **2026-12-08** | Phase 3 Tensors & Pre-Model PyTorch Harness Completed *(Pranay De)* | Updated `.gitignore` (GitHub 100 MB safety + untracked `.pyc`), created `requirements_modeling.txt` & `PHASE3_TENSOR_PLAN.md`, fetched & cached `256` official KR national holiday dates (`2011–2025`) via Calendarific v2 REST API (replaced Python-2-only `python-calendarific` wrapper; API key kept strictly in gitignored `.env`), built frozen tensors (`flows.npy` `(104101,266,2)` `211.3 MiB`, `time_feats.npy`, `covid_tier.npy` `0/1/2`, `slot_indices.npy`, `timestamps.npy`, train-only `scaler_stats.json`: Boarding `882.70 ± 1151.52`, Alighting `882.33 ± 1207.28`), fixed `idx=0..18` weekly-lag boundary (`min_past = lookback + 133 = 152` → `83,107` train cards) with edge-card assertions in `verify_phase3.py`, and pushed cleanly to `origin/main` (`514437a`, **5/5 Gates PASS**). First Val `2023` Seasonal Naive benchmark to beat: **Overall `MAE = 97.94`, `RMSE = 327.70`, `WAPE = 11.79%` | Peak Rush `MAE = 152.14`, `WAPE = 11.77%`, `UnderPred = 49.3%`**. |
+| **2026-12-08** | Phase 4.0 Lead Setup Kit Completed & Verified *(Pranay De)* | Created `PHASE4_MODELING_PLAN.md` (15 core runs + 4 champion ablations across Stages 1–5), upgraded `.gitignore` to nested `checkpoints/**/*.pt|*.pth|*.ckpt`, built & unit-tested `src/models/checkpoint_manager.py` (verified 5-run auto-ranking promoting Run #3 to `best_models/` + archiving 4 runs + `last_resume.pt` into `other_models/<key>/`), built & end-to-end verified read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` (Section 1 local tensor loading FIRST; Section 2 optional Colab T4/Kaggle setup), and exported `results/00_seasonal_naive_scorecard.json` (`Val 2023`: `MAE=97.94`, `RMSE=327.70`, `WAPE=11.79%`, `Peak=152.14` | `Test 2024–2025`: `MAE=108.88`, `RMSE=367.03`, `WAPE=12.66%`, `Peak=178.20`). |
