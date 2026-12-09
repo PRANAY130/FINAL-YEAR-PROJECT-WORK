@@ -3,7 +3,7 @@
 
 > **Author / Researcher**: **Pranay De** *(Git handle: `Alhaitham`)*
 > **Workspace**: `d:\MY PROJECTS\FINAL YEAR PROJECT WORK`
-> **Last Updated**: `2026-12-08`
+> **Last Updated**: `2026-12-09`
 > **Project Scope**: **Passenger Onboarding (Boarding Demand) Prediction** on real South Korean transit data (**Seoul Metro Lines 1–8**) using **Spatio-Temporal Graph Neural Networks (STGNNs)**.
 > **Strict Boundary**: Completely separate from `SIH-2026` (`d:\MY PROJECTS\SIH-2026`, synthetic dataset + cross-route optimization), which is strictly frozen and untouched.
 
@@ -149,7 +149,7 @@ Documenting **what was rejected and why** provides rigorous methodological justi
 - **3 Fusion Mechanisms**: (1) *Early Static Blending* (`α·A1 + (1-α)·A2`, fastest/fixed ratio), (2) *Parallel Multi-Graph Conv* (`W1·(A1·X) + W2·(A2·X)`, recommended Graph WaveNet standard), (3) *Gated / Attention Fusion* (dynamic per-node/per-hour weighting, highest complexity).
 
 ### Evaluation Metrics (Aligned to Fleet Minimization)
-- **Overall**: **MAE**, **RMSE**, **WAPE / sMAPE** (avoid raw MAPE due to occasional zeros).
+- **Overall**: **MAE**, **RMSE**, **WAPE**, **Accuracy (`100 - WAPE%`)**, **$R^2$ (`R2_pct`)**, **sMAPE** (avoid raw MAPE due to occasional zeros).
 - **Peak-Hour Metrics**: Dedicated **Rush-Hour MAE & WAPE** (`07:00–09:00` and `17:00–20:00`) + under-prediction rate, since missing rush-hour surges directly causes insufficient fleet dispatch.
 
 ### Verified Static Matrix Suite Summary (Phase 0–2 Completed & Code-Reviewed `2026-12-07`)
@@ -261,7 +261,7 @@ Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_week
 
 ---
 
-### 6.4 Step 1B — Complete Feature Channels (`F = 10` Inputs Per Station Per Hour)
+### 6.4 Step 1B — Complete Feature Channels (`F = 11` Inputs Per Station Per Hour)
 
 | # | Channel Name | Plain-English Role | Technical Encoding |
 | :-: | :--- | :--- | :--- |
@@ -326,14 +326,14 @@ Calendar/regime features (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `is_week
 #### Exact Batch, Update & Memory Math
 - **Batches per Training Epoch (`batch_size = 64`)**: `83,107 ÷ 64 =` **`1,299` batches** (`1,298` batches of `64` + `1` final batch of `35`) = **`1,299` gradient weight updates per epoch**.
 - **Across `50` Epochs**: `50 × 1,299 =` **`64,950` total weight updates** (with early stopping watching `2023` Validation MAE).
-- **GPU VRAM Flexibility**: If any heavier model (e.g., Hybrid 4 Dynamic Attention) hits `CUDA Out of Memory`, simply reduce `batch_size` from `64 → 32` or `16`. At **live prototype inference**, `batch_size = 1` → input shape `(1, 19, 266, 10)`.
-- **Lazy Slicing (Zero RAM Explosion)**: Pre-saving all `83,126` overlapping `(19, 266, 10)` windows to disk would require `~40 GB`. Instead, PyTorch's `Dataset.__getitem__(idx)` slices `flows[t-19 : t]` and `flows[t : t+19, :, 0]` in microseconds directly from RAM (`< 300 MB` total!).
+- **GPU VRAM Flexibility**: If any heavier model (e.g., Hybrid 4 Dynamic Attention) hits `CUDA Out of Memory`, simply reduce `batch_size` from `64 → 32` or `16`. At **live prototype inference**, `batch_size = 1` → input shape `(1, 19, 266, 11)`.
+- **Lazy Slicing (Zero RAM Explosion)**: Pre-saving all `83,107` overlapping `(19, 266, 11)` windows to disk would require `~44 GB`. Instead, PyTorch's `Dataset.__getitem__(idx)` slices `flows[t-19 : t]`, `flows[t : t+19, :, 0]`, and `target_is_kr_holiday` (`time_feats[t : t+19, 5]`) in microseconds directly from RAM (`< 300 MB` total!).
 
 #### Exact PyTorch Batch Tensor Shapes Entering & Exiting the Model
 
 | Tensor | Exact Shape (`B=64, H=19`) | Meaning |
 | :--- | :---: | :--- |
-| **Input `X`** | **`(64, 19, 266, 10)`** | `64` random windows × `19` past sequential hours × `266` stations × `10` features *(some Conv2d STGNNs permute to `(64, 10, 266, 19)` internally)* |
+| **Input `X`** | **`(64, 19, 266, 11)`** | `64` random windows × `19` past sequential hours × `266` stations × `11` features *(includes `target_is_kr_holiday`; some Conv2d STGNNs permute to `(64, 11, 266, 19)` internally)* |
 | **Static Graph `A`** | **`(266, 266)`** | Normalized static adjacency matrix (or list of matrices for Hybrids), frozen on GPU via `register_buffer` |
 | **Model Output `Ŷ`** | **`(64, 19, 266)`** | Predicted `Boarding` for the exact next `19` future hours across all `266` stations |
 | **True Target `Y`** | **`(64, 19, 266)`** | True future `Boarding` counts ONLY (`Alighting` is never in `Y`) |
@@ -347,7 +347,7 @@ Because `horizon` (`H`) is simply **one integer argument** in our lazy PyTorch `
 
 | Aspect | **`H = 3` (Next 3 Hours)** | **`H = 19` (Full Operating Day — Locked Primary `D9`)** |
 | :--- | :--- | :--- |
-| **What Stays Identical** | All 7 `.npy` matrices, `flows.npy`, `time_feats.npy`, `scaler_stats.json`, Lookback `X (B, 19, 266, 10)`, entire STGNN backbone | Identical! |
+| **What Stays Identical** | All 7 `.npy` matrices, `flows.npy`, `time_feats.npy`, `scaler_stats.json`, Lookback `X (B, 19, 266, 11)`, entire STGNN backbone | Identical! |
 | **Target `Y` & Output Head** | `(B, 3, 266)` — final layer projects to `3` slots | `(B, 19, 266)` — final layer projects to `19` slots |
 | **Accuracy Profile** | Lower average error (100% capacity focused on `+1h..+3h`) | Slightly higher error at `+10h..+19h`, strong at `+1h..+3h` |
 | **Prototype Capability** | Limited to `+1h..+3h` ahead | User can freely pick **ANY hour or range within the next 1 full day** (`+1h` to `+19h`) |
@@ -369,14 +369,14 @@ Loads raw `.npy` matrices from `processed/graphs/` and formats them for any STGN
   $$\mathcal{L} = \frac{\sum_{b, h, n} W_{b, h} \cdot \left|\hat{Y}_{b, h, n} - Y_{b, h, n}\right|}{\sum_{b, h, n} W_{b, h}}$$
   *(MAE or SmoothL1/Huber prevents giant Gangnam outliers from exploding gradients unlike raw MSE.)*
 - **Evaluation Scorecard (Real Passenger Counts After Inverse Transform & Clamping `≥ 0`)**:
-  1. **Overall**: `MAE`, `RMSE`, `WAPE` ($\frac{\sum |y - \hat{y}|}{\sum |y|} \times 100\%$, safe around zeros), `sMAPE`.
+  1. **Overall**: `MAE`, `RMSE`, `WAPE` ($\frac{\sum |y - \hat{y}|}{\sum |y|} \times 100\%$, safe around zeros), **`Accuracy_pct`** ($\max(0, 100 - \text{WAPE\%})$), **`R2_pct`** ($R^2 \times 100\%$), `sMAPE`.
   2. **Multi-Horizon Breakdown**: `+1h`, `+3h`, `+6h`, `+12h`, `+19h`, and Full-Day Average.
   3. **Fleet-Minimization Rush-Hour Metrics**: Morning Rush (`Slots 2–3`, `07:00–09:00`) & Evening Rush (`Slots 12–14`, `17:00–20:00`) `MAE`, `WAPE`, and **Under-Prediction Rate (%)**.
 
 #### End-to-End Flow Into Phase 4 Model Training
 ```text
 [Phase 3: DataLoader]                     [Phase 3: graph_loader.py]
-X: (64, 19, 266, 10)  ──┐                 Normalized static graphs (266, 266)
+X: (64, 19, 266, 11)  ──┐                 Normalized static graphs (266, 266)
 Y: (64, 19, 266)        │                 frozen on GPU via register_buffer
 W: (64, 19)             │                               │
                         ▼                               ▼
@@ -449,9 +449,11 @@ Our benchmark systematically spans **3 of the 4 major temporal STGNN families** 
    - Pranay's local **RTX 3050 Ti (`4 GB` VRAM)** handles fast debugging, smoke tests, and lightweight models (`MLP`, `GRU`, `STGCN`, `Graph WaveNet`).
 3. **Dedicated Read-Only Initial Setup Notebook (`notebooks/00_Team_Setup_and_Colab_Starter.ipynb`)**:
    - Strictly **read-only / untouched reference setup** (nobody trains models inside this file). Covers GPU check, Google Drive mount (`My Drive/FYP_SeoulMetro/`), GitHub clone/pull, safe package install (without overwriting Colab CUDA PyTorch), Phase 3 auto-build & smoke test, and copyable top cells for teammates' separate model notebooks.
-4. **GitHub Logging & Lead-Centric Checkpoint Delivery**:
-   - **Tracked in GitHub**: All `.ipynb` model notebooks (clean 1-line/epoch logs, lightweight plots) + standardized `results/<run_name>_scorecard.json` files.
-   - **Gitignored (`checkpoints/**/*.pt`)**: Heavy `.pt` weights stay out of GitHub (`.gitignore` to be updated from `checkpoints/*.pt` to nested `checkpoints/**/*.pt`). Teammates train in Colab (auto-saving into their Google Drive `My Drive/FYP_SeoulMetro/checkpoints/`) or locally, and **send their final `<model_key>_best.pt` directly to Pranay (Team Lead)** to place into his master folder.
+4. **Direct-to-`main` Zero-Conflict Workflow & Total Model Count**:
+   - **Tracks**: Separate **Track 0 Baselines** (`01_Shared_MLP`, `02_Shared_GRU` — already implemented!) + **5 Independent Simultaneous STGNN Tracks**: **Track 1** (`STGCN` × 4 static graphs), **Track 2** (`A3T-GCN` + `AGCRN`), **Track 3** (`DCRNN` solo), **Track 4** (`Graph WaveNet` × Hybrids `1, 2, 3, 5`), **Track 5** (`ASTGCN` Hybrid 4 solo).
+   - **Grand Total Across All Phases**: **`18` trained neural `.pt` models** (`14` core + `4` Stage 4 champion ablations, from `8` unique `.py` model classes) + `1` Seasonal Naive rule baseline = **`19` JSON scorecards** in `results/`.
+   - **Tracked in GitHub (Direct to `main` via `git pull --rebase origin main`)**: All `.ipynb` model notebooks (pure Cells 1–7, zero duplicate Colab setup block — only `00_Team_Setup_and_Colab_Starter.ipynb` holds Colab setup!) + `src/models/<model>.py` + standardized `results/<run_name>_scorecard.json` files. Each track owns 100% disjoint files (`0%` merge conflicts).
+   - **Gitignored (`checkpoints/**/*.pt`)**: Heavy `.pt` weights stay out of GitHub. Teammates train in Colab (auto-saving into their Google Drive `My Drive/FYP_SeoulMetro/checkpoints/`) or locally, and **send their final `<model_key>_best.pt` directly to Pranay (Team Lead)** to place into his master folder.
 5. **Clean 2-Level Checkpoint Layout (Auto-Ranking + Colab Resume)**:
    - Combines **multi-run auto-ranking** (e.g., across 5 hyperparameter tweaks where Run #3 is best, Run #3 automatically stays in `best_models/` while Runs #1, #2, #4, #5 are archived in `other_models/<model_key>/`) with a **single overwritten Colab crash-recovery file** (`last_resume.pt`) — avoiding unnecessary 1-file nested subfolders:
      ```text
@@ -478,7 +480,7 @@ Our benchmark systematically spans **3 of the 4 major temporal STGNN families** 
 - [x] **Forecasting Horizon (Input → Output)**: **Direct 1-Day (`H = 19` future hourly slots)** — outputs `(266 × 19)` in one shot so the prototype supports selecting any hour/range within 1 day ahead (locked; Phase 3 dataset also supports `H = 3` via a single parameter).
 - [x] **Static Graph Suite (Phase 0–2)**: All 7 static `266 × 266` `.npy` matrices built, cross-verified (`7/7` single + `7/7` cross invariants PASS), and 3D explorer built.
 - [x] **COVID Training Loss Weight**: Default **Tiered `(0.3, 0.6)`** (`0.3` peak lockdown `2020-02..2021-12`, `0.6` early-2022 recovery `2022-01..2022-05`, `1.0` normal) mapped dynamically **in RAM** from frozen `covid_tier.npy` (`0/1/2`) — 1-line overrideable in Phase 4 notebooks with zero disk edits!
-- [x] **Weekly-Lag Feature Toggle**: Confirmed `use_weekly_lag=True` (`boarding_last_week` at `t − 133`, `F = 10` features) by default.
+- [x] **Weekly-Lag & Target-Holiday Features**: Confirmed `use_weekly_lag=True` (`t − 133`) and `use_target_holiday=True` (`target_is_kr_holiday` for `t..t+18`, **`F = 11`** features total; `target_is_weekend` intentionally omitted as redundant with `dow_sin`/`dow_cos`).
 - [x] **Phase 3 Pre-Model Tensor & PyTorch Harness**: Completed, verified (`5/5` gates PASS on CPU & RTX 3050 Ti CUDA, including `idx=0` boundary test; `PHASE3_TENSOR_PLAN.md`), and pushed to `origin/main` (`514437a`).
 - [x] **Phase 4 Team Autonomy, Colab & Checkpoint Architecture**: Locked **"Lock the Exam, Free the Model"** (independent `.ipynb` tweaking per teammate, read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb`, lead-centric `.pt` handoff, and 2-level `best_models/` + `other_models/<model_key>/` auto-ranking & `last_resume.pt` layout).
 - [x] **Phase 4.0 Lead Setup Kit**: Completed & verified (`2026-12-08`) — `.gitignore` (`checkpoints/**/*.pt`), `src/models/checkpoint_manager.py` (5-run auto-ranking + `last_resume.pt` + `save_scorecard`), read-only `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` (Section 1 local tensors first; Section 2 optional Colab/Kaggle setup), `PHASE4_MODELING_PLAN.md`, and `results/00_seasonal_naive_scorecard.json` (`Val 2023 MAE=97.94`, `Test 2024–2025 MAE=108.88`).

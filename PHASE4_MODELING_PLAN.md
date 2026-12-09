@@ -1,7 +1,7 @@
 # Phase 4: Baseline & STGNN Modeling, Benchmarking & Ablations — Team Plan
 
 > **Owner / Lead**: Pranay De · **Scope**: Train, tune, and benchmark all Non-Graph Baselines, Static-Graph STGNNs, Adaptive/Hybrid STGNNs (`Hybrids 1–5`), and Scientific Ablations (`D3, D6, D9`) on identical Phase 3 data & Fleet-Minimization metrics.
-> **Locked Dataset & Splits**: `266` Seoul Metro stations (`2011–2025`, `104,101` 19-slot steps) · **Train** `2011–2022` (`83,107` windows) | **Val** `2023` (`6,917` windows) | **Test** `2024–2025` (`13,871` windows) · **Default Horizon**: `H = 19` (`1` full operating day) · **Baseline Floor to Beat (`Val 2023` Seasonal Naive)**: `Overall MAE = 97.94 | RMSE = 327.70 | WAPE = 11.79% | Peak Rush MAE = 152.14 | UnderPred = 49.3%`.
+> **Locked Dataset & Splits**: `266` Seoul Metro stations (`2011–2025`, `104,101` 19-slot steps, **`F = 11` input features including `target_is_kr_holiday`**) · **Train** `2011–2022` (`83,107` windows) | **Val** `2023` (`6,917` windows) | **Test** `2024–2025` (`13,871` windows) · **Default Horizon**: `H = 19` (`1` full operating day) · **Baseline Floor to Beat (`00_seasonal_naive`)**: Val `2023` **`MAE = 97.94 | Acc = 88.21% | R2 = 90.57%`** (Peak `152.14`) | Test `2024–2025` **`MAE = 108.88 | Acc = 87.34% | R2 = 88.76%`** (Peak `178.20`).
 > **Strict Workspace Rules**:
 > - **NEVER** modify anything inside `d:\MY PROJECTS\SIH-2026`.
 > - **IGNORE** legacy non-functional files in `Project/`.
@@ -16,7 +16,7 @@
 | :--- | :--- |
 | Phase 3 `create_dataloaders(...)` (`Train/Val/Test` fences + `scaler_stats.json`) | Full `nn.Module` architecture (`hidden_dim`, layers, dropout, activations, heads) |
 | Phase 3 `load_graphs(mode=..., norm=..., device=...)` | Optimizer (`AdamW`/`Adam`), learning rate, LR scheduler, weight decay, gradient clip |
-| Phase 3 `evaluate_predictions(...)` scorecard (`Overall`, `Multi-Horizon`, `Peak Rush`) | `batch_size`, `max_epochs`, early-stopping patience, `fp16` AMP, model-specific tricks (e.g., DCRNN scheduled sampling) |
+| Phase 3 `evaluate_predictions(...)` scorecard (`Overall` MAE/RMSE/WAPE/**Accuracy%/$R^2$%**, `Multi-Horizon`, `Peak Rush`) | `batch_size`, `max_epochs`, early-stopping patience, `fp16` AMP, model-specific tricks (e.g., DCRNN scheduled sampling) |
 | **1 Model = 1 Separate `.ipynb` File** *(zero Git JSON merge conflicts!)* | Final clean `nn.Module` class copied to `src/models/<model_name>.py` once finalized |
 | **Read-Only Setup Notebook**: `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` stays untouched! | Every teammate exports `results/<run_name>_scorecard.json` (GitHub) + sends `<model_key>_best.pt` to Pranay |
 
@@ -67,9 +67,9 @@ results/                                 # TRACKED in GitHub (tiny JSONs for mas
 
 ---
 
-## 3. Master Phase 4 Experiment Roadmap (`15` Core Runs + `4` Champion Ablations)
+## 3. Master Phase 4 Experiment Roadmap (`14` Core Neural Runs + `1` Naive Floor + `4` Ablations = `18` `.pt` Models / `19` Scorecards)
 
-Instead of brute-forcing `9 models × 10 graphs = 90` wasteful runs, this **targeted 19-run matrix** proves **every single research claim** in `RESEARCH_LOG.md` cleanly:
+Instead of brute-forcing `9 models × 10 graphs = 90` wasteful runs, this **targeted 19-scorecard matrix** (`18` trained neural `.pt` models from `8` unique `.py` classes + `1` zero-training Seasonal Naive floor) proves **every single research claim** in `RESEARCH_LOG.md` cleanly:
 
 ```mermaid
 flowchart TD
@@ -113,7 +113,7 @@ flowchart TD
 #### Track 0 — Non-Graph Baselines *(Separate From the 5 STGNN Tracks — Fast Ceiling)*
 | Track | Models & Runs Owned | Exclusive Files Owned | Exact `model_key`s | Best Hardware | Owner | Status |
 | :---: | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Track 0** *(Baselines)* | **Shared MLP** (`none`) + **Shared GRU** (`none`) *(2 fast runs)* | `notebooks/01_Shared_MLP.ipynb`, `notebooks/02_Shared_GRU.ipynb`, `src/models/mlp.py`, `src/models/gru.py`, `results/01_shared_mlp_scorecard.json`, `results/02_shared_gru_scorecard.json` | `shared_mlp`<br>`shared_gru` | Laptop CPU/GPU or Colab T4 | Lead (Pranay) / _Shared_ | `[ ] TODO` |
+| **Track 0** *(Baselines)* | **Shared MLP** (`none`) + **Shared GRU** (`none`) *(2 fast runs)* | `notebooks/01_Shared_MLP.ipynb`, `notebooks/02_Shared_GRU.ipynb`, `src/models/mlp.py`, `src/models/gru.py`, `results/01_shared_mlp_scorecard.json`, `results/02_shared_gru_scorecard.json` | `shared_mlp`<br>`shared_gru` | Laptop CPU/GPU or Colab T4 | Lead (Pranay) | `[~] BUILT — TRAINING` |
 
 #### The 5 Independent STGNN Tracks *(All 5 Run Simultaneously!)*
 | STGNN Track | STGNN Model(s) & Runs Owned | Exclusive Files Owned *(Nobody Else Touches These!)* | Exact `model_key`s *(For `.pt` Filenames)* | Best Hardware | Owner | Status |

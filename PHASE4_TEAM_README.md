@@ -12,13 +12,15 @@
 | :--- | :--- | :--- |
 | **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,107` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 11)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)` |
 | **Normalized Graphs** | `from src.models.graph_loader import load_graphs` | Loads & normalizes any of our `10` static/hybrid presets (`none`, `bin`, `type`, `dist`, `sim_train`, `hybrid_dist_sim`, `hybrid_dist_adp`, `hybrid_triple`, `hybrid_dynamic`, `hybrid_multiphys`) in `symmetric`, `bidirectional`, or `sparse_pyg` format straight onto your GPU/CPU. |
-| **Loss & Grading** | `from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions` | Shared COVID-weighted loss (`"huber"` or `"mae"`) + real-passenger scorecard (**Overall MAE/RMSE/WAPE/sMAPE**, **Multi-Horizon `+1h..+19h`**, and **Morning/Evening Rush-Hour MAE & Under-Prediction Rate**). |
+| **Loss & Grading** | `from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions` | Shared COVID-weighted loss (`"huber"` or `"mae"`) + real-passenger scorecard (**Overall MAE/RMSE/WAPE/Accuracy%/$R^2$%/sMAPE**, **Multi-Horizon `+1h..+19h`**, and **Morning/Evening Rush-Hour MAE, Accuracy% & Under-Prediction Rate**). |
 | **Auto-Ranking Saves** | `from src.models.checkpoint_manager import ...` | Auto-saves to Google Drive (`My Drive/FYP_SeoulMetro/checkpoints/`) on Colab or local `checkpoints/`. Keeps your #1 best trial in `best_models/` and archives older trials + `last_resume.pt` in `other_models/<model_key>/`. |
 
 ### Baseline Floor Every Model Must Beat *(Already Computed in `results/00_seasonal_naive_scorecard.json`)*
 - **Seasonal Naive (`y_hat = same hour 7 days ago`)**:
-  - **Val (`2023`)**: Overall **`MAE = 97.94`**, `RMSE = 327.70`, `WAPE = 11.79%` | Peak Rush **`MAE = 152.14`**, `UnderPred = 49.3%`
-  - **Test (`2024–2025`)**: Overall **`MAE = 108.88`**, `RMSE = 367.03`, `WAPE = 12.66%` | Peak Rush **`MAE = 178.20`**, `UnderPred = 49.1%`
+  - **Val (`2023`)**: Overall **`MAE = 97.94`**, `RMSE = 327.70`, **`Acc = 88.21%`**, **`R2 = 90.57%`**, `WAPE = 11.79%` | Peak Rush **`MAE = 152.14`**, `UnderPred = 49.3%`
+  - **Test (`2024–2025`)**: Overall **`MAE = 108.88`**, `RMSE = 367.03`, **`Acc = 87.34%`**, **`R2 = 88.76%`**, `WAPE = 12.66%` | Peak Rush **`MAE = 178.20`**, `UnderPred = 49.1%`
+
+> **Total Models Across All Phases**: `18` trained neural `.pt` models (`2` Track 0 baselines + `12` STGNN runs across Tracks 1–5 + `4` Lead Stage-4 champion ablations) + `1` Seasonal Naive = **`19` JSON scorecards** in `results/`.
 
 ---
 
@@ -76,7 +78,7 @@ git pull --rebase origin main
    - Open `notebooks/00_Team_Setup_and_Colab_Starter.ipynb` *(do NOT edit it!)*.
    - Run **Section 2 (Cell 4 — Colab Setup)** **FIRST**: approve the Google Drive mount and paste your `github_pat_...` into the hidden prompt (token is stripped immediately and never stored).
    - Scroll up and run **Section 1 (Cells 1–3)**: auto-builds all `.npy` tensors (~15–20s) and confirms **`Tesla T4 (15 GB VRAM)`** + `My Drive/FYP_SeoulMetro/checkpoints/`!
-3. **Important**: When you create your own model `.ipynb` and run it on Colab, copy Cell 4 (Colab Setup) + Cell 1 (DataLoaders) into the top of your new notebook — every fresh Colab VM starts with an empty `/content/`.
+3. **Important**: Keep your model notebook **100% pure model code** (no duplicate Colab setup cell needed — see `notebooks/01_Shared_MLP.ipynb` as an example!). Simply attach your model notebook to the **same Colab server** where you ran `00_Team_Setup_and_Colab_Starter.ipynb` (Section 2) once! *(Tip: if you ever pull new code onto Colab, `importlib.reload(...)` in Cell 1 refreshes `src/` modules automatically.)*
 4. **Save Your Free Quota**: Always **disconnect/remove the Colab server** when you finish training (`Runtime → Manage sessions → Terminate` or VS Code `Ctrl+Shift+P → Colab: Remove Server`).
 
 ### Option B — Local Laptop (NVIDIA GPU or CPU Quick Tests)
