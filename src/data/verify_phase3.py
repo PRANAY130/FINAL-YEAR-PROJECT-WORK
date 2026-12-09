@@ -125,10 +125,10 @@ def gate2_leakage_guard_and_holidays() -> dict:
 
 def gate3_dataloaders_and_runtime_options() -> dict:
     print("\n[Gate 3] Verifying PyTorch DataLoaders (H=19, H=3, alighting=False, in-RAM covid_weight, inverse scaling)...")
-    # 1. Default H=19, tiered COVID (0.3, 0.6), weekly_lag=True, alighting=True -> F=10
+    # 1. Default H=19, tiered COVID (0.3, 0.6), weekly_lag=True, alighting=True, target_holiday=True -> F=11
     tr, va, te, scaler = create_dataloaders(batch_size=64, lookback=19, horizon=19, covid_weight=(0.3, 0.6))
     b_tr = next(iter(tr))
-    assert tuple(b_tr["x"].shape) == (64, 19, 266, 10), f"Bad x shape: {b_tr['x'].shape}"
+    assert tuple(b_tr["x"].shape) == (64, 19, 266, 11), f"Bad x shape: {b_tr['x'].shape}"
     assert tuple(b_tr["y"].shape) == (64, 19, 266), f"Bad y shape: {b_tr['y'].shape}"
     assert tuple(b_tr["w"].shape) == (64, 19), f"Bad w shape: {b_tr['w'].shape}"
     assert tuple(b_tr["target_slots"].shape) == (64, 19)
@@ -152,15 +152,20 @@ def gate3_dataloaders_and_runtime_options() -> dict:
     for split_name, ds in (("train", tr.dataset), ("val", va.dataset), ("test", te.dataset)):
         for edge_idx in (0, 1, 18, len(ds) - 1):
             item = ds[edge_idx]
-            assert tuple(item["x"].shape) == (19, 266, 10), f"{split_name}[{edge_idx}] bad x: {item['x'].shape}"
+            assert tuple(item["x"].shape) == (19, 266, 11), f"{split_name}[{edge_idx}] bad x: {item['x'].shape}"
             assert tuple(item["y"].shape) == (19, 266), f"{split_name}[{edge_idx}] bad y: {item['y'].shape}"
             assert tuple(item["w"].shape) == (19,)
             assert torch.isfinite(item["x"]).all() and torch.isfinite(item["y"]).all()
 
+    # Verify Buddha's Birthday (2024-05-15|00, Test idx = 19*135): yesterday is_kr_holiday==0, target_is_kr_holiday==1!
+    bb_item = te.dataset[19 * 135]
+    assert float(bb_item["x"][:, 0, 8].max()) == 0.0, "Expected yesterday (2024-05-14) is_kr_holiday == 0.0"
+    assert float(bb_item["x"][:, 0, 10].min()) == 1.0, "Expected target (2024-05-15 Buddha's Birthday) target_is_kr_holiday == 1.0"
+
     # 2. Verify H=3 + use_alighting=False + single float covid_weight=0.5 (without modifying disk!)
     tr3, va3, _, _ = create_dataloaders(batch_size=32, lookback=19, horizon=3, covid_weight=0.5, use_alighting=False)
     b3 = next(iter(tr3))
-    assert tuple(b3["x"].shape) == (32, 19, 266, 9)
+    assert tuple(b3["x"].shape) == (32, 19, 266, 10)
     assert tuple(b3["y"].shape) == (32, 3, 266)
     assert tuple(b3["w"].shape) == (32, 3)
 
@@ -181,7 +186,7 @@ def gate3_dataloaders_and_runtime_options() -> dict:
         "val_windows_H19": len(va.dataset),
         "test_windows_H19": len(te.dataset),
         "train_batches_bs64": len(tr),
-        "x_shape_default": [64, 19, 266, 10],
+        "x_shape_default": [64, 19, 266, 11],
         "y_shape_default": [64, 19, 266],
         "inverse_scale_max_err": round(max_rt_err, 6),
     }

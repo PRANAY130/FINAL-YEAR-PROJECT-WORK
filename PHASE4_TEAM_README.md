@@ -10,7 +10,7 @@
 
 | What You Need | Ready-Made Function | Exact Output |
 | :--- | :--- | :--- |
-| **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,107` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 10)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)` |
+| **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,107` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 11)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)` |
 | **Normalized Graphs** | `from src.models.graph_loader import load_graphs` | Loads & normalizes any of our `10` static/hybrid presets (`none`, `bin`, `type`, `dist`, `sim_train`, `hybrid_dist_sim`, `hybrid_dist_adp`, `hybrid_triple`, `hybrid_dynamic`, `hybrid_multiphys`) in `symmetric`, `bidirectional`, or `sparse_pyg` format straight onto your GPU/CPU. |
 | **Loss & Grading** | `from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions` | Shared COVID-weighted loss (`"huber"` or `"mae"`) + real-passenger scorecard (**Overall MAE/RMSE/WAPE/sMAPE**, **Multi-Horizon `+1h..+19h`**, and **Morning/Evening Rush-Hour MAE & Under-Prediction Rate**). |
 | **Auto-Ranking Saves** | `from src.models.checkpoint_manager import ...` | Auto-saves to Google Drive (`My Drive/FYP_SeoulMetro/checkpoints/`) on Colab or local `checkpoints/`. Keeps your #1 best trial in `best_models/` and archives older trials + `last_resume.pt` in `other_models/<model_key>/`. |
@@ -94,7 +94,7 @@ pip install -r requirements_modeling.txt
 
 ### Mandatory `nn.Module` Interface *(So Lead Pranay Can Load Every `.pt` Automatically!)*
 Your clean model class in `src/models/<your_model>.py` MUST follow this exact signature:
-- **Input `x`**: `(B, L=19, N=266, F)` where `F=10` by default (`F=9` if `use_alighting=False`).
+- **Input `x`**: `(B, L=19, N=266, F)` where `F=11` by default *(includes known future `target_is_kr_holiday`; `F=10` if `use_alighting=False`)*.
 - **Output `y_hat`**: `(B, H, N=266)` normalized **Boarding** predictions (`H=19` default; pass `horizon` via `model_kwargs` so `H=3` works too!).
 - **Static graphs**: Pass `supports` from `load_graphs(...)` and store them via `self.register_buffer(...)`.
 

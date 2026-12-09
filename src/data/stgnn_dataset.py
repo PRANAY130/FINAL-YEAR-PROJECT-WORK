@@ -49,6 +49,7 @@ except ImportError:
 
 
 WEEKLY_LAG_STEPS = 7 * SLOTS_PER_DAY  # 133 slots = exact same hour 7 days earlier
+HOLIDAY_FEAT_COL = 5                  # Column index of `is_kr_holiday` inside time_feats.npy
 
 REQUIRED_NPY_FILES = (
     "flows.npy",
@@ -133,6 +134,7 @@ class SeoulMetroDataset(Dataset):
         horizon: int = 19,
         use_alighting: bool = True,
         use_weekly_lag: bool = True,
+        use_target_holiday: bool = True,
         strict_self_contained: bool = False,
     ) -> None:
         if split not in ("train", "val", "test"):
@@ -149,7 +151,9 @@ class SeoulMetroDataset(Dataset):
         self.horizon = int(horizon)
         self.use_alighting = bool(use_alighting)
         self.use_weekly_lag = bool(use_weekly_lag)
+        self.use_target_holiday = bool(use_target_holiday)
         self.num_nodes = int(flows_norm.shape[1])
+        self.total_steps = int(flows_norm.shape[0])
 
         # When weekly lag is enabled, input spans [t - lookback, t) and its 7-day-prior
         # weekly lag spans [t - lookback - 133, t - 133), so t must be >= lookback + 133.
@@ -185,6 +189,8 @@ class SeoulMetroDataset(Dataset):
             "hour_sin", "hour_cos", "dow_sin", "dow_cos",
             "is_weekend", "is_kr_holiday", "is_covid_restriction",
         ])
+        if self.use_target_holiday:
+            channels.append("target_is_kr_holiday")
         self.feature_names = channels
         self.num_features = len(channels)
 
@@ -209,6 +215,14 @@ class SeoulMetroDataset(Dataset):
         tf = np.broadcast_to(self.time_feats[s0:s1, None, :], (self.lookback, self.num_nodes, self.time_feats.shape[1]))
         parts.append(tf)
 
+        if self.use_target_holiday:
+            # Known future Korean public holiday flag for target hours [t .. t + lookback - 1]
+            # (calendar-known years in advance -> zero data leakage; clamped safely if horizon < lookback near end of 2025)
+            fut_idx = np.minimum(np.arange(t, t + self.lookback, dtype=np.int64), self.total_steps - 1)
+            th = self.time_feats[fut_idx, HOLIDAY_FEAT_COL : HOLIDAY_FEAT_COL + 1]  # (L, 1)
+            th_b = np.broadcast_to(th[:, None, :], (self.lookback, self.num_nodes, 1))
+            parts.append(th_b)
+
         x = np.concatenate(parts, axis=-1).astype(np.float32, copy=False)  # (L, N, F)
         y = self.flows_norm[t:e1, :, 0].astype(np.float32, copy=False)     # (H, N) Boarding ONLY
         w = self.loss_weights[t:e1].astype(np.float32, copy=False)         # (H,)
@@ -229,6 +243,7 @@ def create_dataloaders(
     covid_weight: float | tuple[float, float] = (0.3, 0.6),
     use_alighting: bool = True,
     use_weekly_lag: bool = True,
+    use_target_holiday: bool = True,
     num_workers: int = 0,
     pin_memory: bool | None = None,
     verify_checksums: bool = True,
@@ -265,6 +280,7 @@ def create_dataloaders(
         split_end=splits["train"]["end_idx"],
         lookback=lookback, horizon=horizon,
         use_alighting=use_alighting, use_weekly_lag=use_weekly_lag,
+        use_target_holiday=use_target_holiday,
         strict_self_contained=strict_self_contained,
     )
     ds_val = SeoulMetroDataset(
@@ -274,6 +290,7 @@ def create_dataloaders(
         split_end=splits["val"]["end_idx"],
         lookback=lookback, horizon=horizon,
         use_alighting=use_alighting, use_weekly_lag=use_weekly_lag,
+        use_target_holiday=use_target_holiday,
         strict_self_contained=strict_self_contained,
     )
     ds_test = SeoulMetroDataset(
@@ -283,6 +300,7 @@ def create_dataloaders(
         split_end=splits["test"]["end_idx"],
         lookback=lookback, horizon=horizon,
         use_alighting=use_alighting, use_weekly_lag=use_weekly_lag,
+        use_target_holiday=use_target_holiday,
         strict_self_contained=strict_self_contained,
     )
 

@@ -29,7 +29,7 @@
       64,
       19,
       266,
-      10
+      11
     ],
     "y_shape_default": [
       64,
@@ -54,6 +54,8 @@
       "MAE": 97.9392,
       "RMSE": 327.7046,
       "WAPE_pct": 11.7937,
+      "Accuracy_pct": 88.2063,
+      "R2_pct": 90.5747,
       "sMAPE_pct": 14.3597,
       "under_prediction_rate_pct": 50.0
     },
@@ -62,6 +64,8 @@
         "MAE": 97.9597,
         "RMSE": 327.6956,
         "WAPE_pct": 11.7988,
+        "Accuracy_pct": 88.2012,
+        "R2_pct": 90.5749,
         "sMAPE_pct": 14.3722,
         "under_prediction_rate_pct": 50.01
       },
@@ -69,6 +73,8 @@
         "MAE": 97.9561,
         "RMSE": 327.6891,
         "WAPE_pct": 11.7983,
+        "Accuracy_pct": 88.2017,
+        "R2_pct": 90.5752,
         "sMAPE_pct": 14.3699,
         "under_prediction_rate_pct": 50.0
       },
@@ -76,6 +82,8 @@
         "MAE": 97.953,
         "RMSE": 327.6869,
         "WAPE_pct": 11.7979,
+        "Accuracy_pct": 88.2021,
+        "R2_pct": 90.5753,
         "sMAPE_pct": 14.368,
         "under_prediction_rate_pct": 49.99
       },
@@ -83,6 +91,8 @@
         "MAE": 97.9504,
         "RMSE": 327.6832,
         "WAPE_pct": 11.7966,
+        "Accuracy_pct": 88.2034,
+        "R2_pct": 90.5751,
         "sMAPE_pct": 14.3645,
         "under_prediction_rate_pct": 49.99
       },
@@ -90,6 +100,8 @@
         "MAE": 97.9437,
         "RMSE": 327.7055,
         "WAPE_pct": 11.7934,
+        "Accuracy_pct": 88.2066,
+        "R2_pct": 90.5744,
         "sMAPE_pct": 14.3572,
         "under_prediction_rate_pct": 49.99
       },
@@ -97,6 +109,8 @@
         "MAE": 97.9243,
         "RMSE": 327.8896,
         "WAPE_pct": 11.7887,
+        "Accuracy_pct": 88.2113,
+        "R2_pct": 90.5666,
         "sMAPE_pct": 14.3532,
         "under_prediction_rate_pct": 50.03
       }
@@ -106,6 +120,8 @@
         "MAE": 142.908,
         "RMSE": 486.7906,
         "WAPE_pct": 11.7619,
+        "Accuracy_pct": 88.2381,
+        "R2_pct": 86.9943,
         "sMAPE_pct": 16.0127,
         "under_prediction_rate_pct": 48.86
       },
@@ -113,6 +129,8 @@
         "MAE": 158.2911,
         "RMSE": 563.5082,
         "WAPE_pct": 11.7735,
+        "Accuracy_pct": 88.2265,
+        "R2_pct": 89.8613,
         "sMAPE_pct": 14.1588,
         "under_prediction_rate_pct": 49.66
       },
@@ -120,6 +138,8 @@
         "MAE": 152.1379,
         "RMSE": 534.1451,
         "WAPE_pct": 11.7691,
+        "Accuracy_pct": 88.2309,
+        "R2_pct": 89.077,
         "sMAPE_pct": 14.9004,
         "under_prediction_rate_pct": 49.34
       }

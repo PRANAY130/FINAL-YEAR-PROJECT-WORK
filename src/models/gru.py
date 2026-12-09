@@ -6,7 +6,7 @@ Processes each of the N=266 stations independently through a shared recurrent GR
 scientifically isolates the exact accuracy gain contributed by adding the Seoul Metro graph.
 
 Contract:
-  - Input  `x`     : (B, L=19, N=266, F=10) float32
+  - Input  `x`     : (B, L=19, N=266, F=11) float32
   - Output `y_hat` : (B, H=19, N=266)       float32  (normalized Boarding ONLY)
 """
 
@@ -25,7 +25,7 @@ class SharedGRU(nn.Module):
     def __init__(
         self,
         lookback: int = 19,
-        in_features: int = 10,
+        in_features: int = 11,
         horizon: int = 19,
         num_nodes: int = 266,
         hidden_size: int = 128,

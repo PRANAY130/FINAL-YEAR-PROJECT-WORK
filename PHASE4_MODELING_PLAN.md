@@ -151,7 +151,7 @@ git pull --rebase origin main
 
 ### Step B — Mandatory `nn.Module` Interface Contract *(So Lead Can Load Every `.pt`)*
 Every `src/models/<model_name>.py` MUST accept inputs from `train_loader` directly:
-- **Input `x`**: `torch.Tensor` of shape `(B, L=19, N=266, F=10)` *(or `F=9` if `use_alighting=False`)*
+- **Input `x`**: `torch.Tensor` of shape `(B, L=19, N=266, F=11)` *(or `F=10` if `use_alighting=False`; includes `target_is_kr_holiday`)*
 - **Output `y_hat`**: `torch.Tensor` of shape `(B, H=19, N=266)` *(normalized Boarding ONLY — pass `horizon` via `model_kwargs` so `H=3` works too!)*
 - **Static graphs**: Pass `supports` inside `__init__` or register via `self.register_buffer(...)` from `load_graphs(...)`.
 
