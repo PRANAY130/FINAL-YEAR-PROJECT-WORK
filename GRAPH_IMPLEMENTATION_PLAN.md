@@ -16,8 +16,8 @@
 | **Phase 0: Shared Foundation** | `requirements_graphs.txt`, `processed/station_index.json`, `processed/station_index.csv`, `src/graphs/validate_matrix.py` | — | Lead (Pranay) | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 1** | `src/graphs/build_A_track.py` → `processed/graphs/A_track.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 2** | `src/graphs/build_A_transfer.py` → `processed/graphs/A_transfer.npy` | Phase 0 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | Lead (Pranay) | `[x] DONE (2026-12-05)` |
-| **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | _Assign teammate_ | `[x] DONE (2026-12-05)` |
+| **Phase 1 — Track 3** | `src/graphs/build_A_bin_and_type.py` → `A_bin.npy`, `A_type.npy` | Track 1 & 2 | Rudranil Das | `[x] DONE (2026-12-05)` |
+| **Phase 1 — Track 4** | `src/graphs/build_A_dist.py` → `processed/graphs/A_dist.npy` | Track 3 | Shreya Paladhi | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 5** | `src/graphs/build_A_walk.py` → `processed/graphs/A_walk.npy` | Track 3 | Srinjinee Mitra | `[x] DONE (2026-12-05)` |
 | **Phase 1 — Track 6** | `src/graphs/build_A_sim_train.py` → `processed/graphs/A_sim_train.npy` | Phase 0 | Thirtharaj | `[x] DONE (2026-12-05)` |
 | **Phase 2: Integration** | `src/graphs/verify_all_graphs.py` → `graph_summary.json`, `seoul_graph_sanity_check.png` | All Phase 1 Tracks | Srinjinee Mitra (with Lead Pranay) | `[x] DONE (2026-12-07)` |
