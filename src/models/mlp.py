@@ -5,6 +5,11 @@ Treats all N=266 stations independently (ZERO cross-station graph edges) using s
 weights plus an optional lightweight per-station identity embedding so each station can
 represent its baseline demand scale without any spatial message passing.
 
+Supports optional **Residual 7-Day Anchor Forecasting** (`use_residual_anchor=True`):
+  `y_hat = anchor_7d + delta_theta(x)`
+where `anchor_7d = x[:, :H, :, anchor_channel]` aligns exactly 7 days before target `y`.
+Defaults `use_residual_anchor=False` so legacy checkpoints load with exact `state_dict` parity.
+
 Contract:
   - Input  `x`     : (B, L=19, N=266, F=11) float32
   - Output `y_hat` : (B, H=19, N=266)       float32  (normalized Boarding ONLY)
@@ -36,7 +41,8 @@ class _ResidualMLPBlock(nn.Module):
 class SharedMLP(nn.Module):
     """
     Non-graph feed-forward baseline flattening each station's (L x F) historical window
-    and projecting directly to H future hourly boarding slots.
+    and projecting directly to H future hourly boarding slots (or residual delta around
+    the target-aligned 7-day anchor when `use_residual_anchor=True`).
     """
 
     def __init__(
@@ -49,6 +55,8 @@ class SharedMLP(nn.Module):
         num_res_blocks: int = 2,
         dropout: float = 0.15,
         station_emb_dim: int = 16,
+        use_residual_anchor: bool = False,
+        anchor_channel: int = 2,
     ) -> None:
         super().__init__()
         self.lookback = int(lookback)
@@ -59,6 +67,18 @@ class SharedMLP(nn.Module):
         self.num_res_blocks = int(num_res_blocks)
         self.dropout = float(dropout)
         self.station_emb_dim = int(station_emb_dim)
+        self.use_residual_anchor = bool(use_residual_anchor)
+        self.anchor_channel = int(anchor_channel)
+
+        if self.use_residual_anchor:
+            if self.horizon > self.lookback:
+                raise ValueError(
+                    f"use_residual_anchor=True requires horizon ({self.horizon}) <= lookback ({self.lookback})."
+                )
+            if not (0 <= self.anchor_channel < self.in_features):
+                raise ValueError(
+                    f"anchor_channel ({self.anchor_channel}) out of range for in_features={self.in_features}."
+                )
 
         self.station_emb = (
             nn.Embedding(self.num_nodes, self.station_emb_dim)
@@ -83,6 +103,10 @@ class SharedMLP(nn.Module):
             nn.Dropout(self.dropout),
             nn.Linear(self.hidden_dim // 2, self.horizon),
         )
+
+        if self.use_residual_anchor:
+            nn.init.normal_(self.head[-1].weight, mean=0.0, std=0.05)
+            nn.init.zeros_(self.head[-1].bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -112,4 +136,7 @@ class SharedMLP(nn.Module):
 
         # (B, N, H) -> (B, H, N)
         out = self.head(h).permute(0, 2, 1).contiguous()
+        if self.use_residual_anchor:
+            anchor = x[:, : self.horizon, :, self.anchor_channel].to(dtype=out.dtype)
+            out = anchor + out
         return out

@@ -3,12 +3,18 @@ Phase 4 — STGNN Track 1 (Static Graph Shootout): Spatio-Temporal Graph Convolu
 
 Implements Yu et al. (IJCAI 2018) adapted for direct 1-day multi-step Seoul Metro
 boarding prediction (`L=19 -> H=19` or `H=3`), using:
-  - 2 ST-Conv "Sandwich" Blocks:
+  - 2 ST-Conv "Sandwich" Blocks (each with ego-preserving `[X, A_hat @ X]` spatial graph conv
+    and full residual connections preventing over-smoothing):
       Causal Temporal Gated Conv (GLU) -> Spatial Spectral Graph Conv -> Causal Temporal Gated Conv
   - Symmetrically normalized static graph `A_hat = D_tilde^(-1/2) (A + I) D_tilde^(-1/2)`
     loaded via `load_graphs(mode=..., norm="symmetric")` and registered as a model buffer
   - Optional lightweight station identity embedding (`station_emb_dim=16`)
-  - Direct multi-step output projection head `(B, L, N, C) -> (B, H, N)`
+  - Opt-in Phase 4 audit upgrades (enabled in `03_STGCN.ipynb` for new runs, while defaulting to
+    legacy mode so already-trained `stgcn_bin` & `stgcn_type` `.pt` checkpoints load with 100%
+    `state_dict` compatibility!):
+      * `use_per_horizon_decoder=True`: Per-Horizon Temporal Cross-Attention over all L ST-Conv
+        states + unmixed ego skip + horizon embeddings + direct `target_is_kr_holiday` bypass.
+      * `use_residual_anchor=True`: Residual 7-Day Anchor Forecasting (`y_hat = anchor_7d + delta`).
 
 Contract:
   - Input  `x`     : (B, L=19, N=266, F=11) float32
@@ -16,6 +22,8 @@ Contract:
 """
 
 from __future__ import annotations
+
+import math
 
 import torch
 import torch.nn as nn
@@ -60,7 +68,7 @@ class _SpatialGraphConv(nn.Module):
     K-hop spectral / polynomial graph convolution over symmetrically normalized `adj`.
 
     Concatenates multi-hop propagations `[X, A_hat @ X, ..., A_hat^(K-1) @ X]`
-    and projects via a 1x1 convolution + ReLU.
+    and projects via a 1x1 convolution + ReLU (preserving unmixed ego `X`).
     """
 
     def __init__(self, in_channels: int, out_channels: int, cheb_k: int = 2) -> None:
@@ -119,6 +127,27 @@ class _STConvBlock(nn.Module):
         return self.dropout(out)
 
 
+class _STGCNHorizonCrossAttention(nn.Module):
+    """Per-horizon cross-attention over ST-Conv temporal states `(B, L, N, C_t)`."""
+
+    def __init__(self, hidden_dim: int, attn_dim: int, horizon: int) -> None:
+        super().__init__()
+        self.attn_dim = int(attn_dim)
+        self.horizon = int(horizon)
+        self.scale = 1.0 / math.sqrt(float(self.attn_dim))
+        self.key_proj = nn.Linear(hidden_dim, self.attn_dim)
+        self.horizon_queries = nn.Parameter(torch.empty(self.horizon, self.attn_dim))
+        nn.init.xavier_uniform_(self.horizon_queries)
+
+    def forward(self, states: torch.Tensor) -> torch.Tensor:
+        keys = self.key_proj(states).float()  # (B, L, N, D_a)
+        queries = self.horizon_queries.float()  # (H, D_a)
+        energy = torch.einsum("hd,blnd->bhln", queries, keys) * self.scale
+        alpha = F.softmax(energy, dim=2)
+        context = torch.einsum("bhln,blnc->bhnc", alpha, states.float()).to(dtype=states.dtype)
+        return context
+
+
 class STGCN(nn.Module):
     """
     Spatio-Temporal Graph Convolutional Network for Seoul Metro station-line
@@ -137,6 +166,13 @@ class STGCN(nn.Module):
         cheb_k: int = 2,
         dropout: float = 0.15,
         station_emb_dim: int = 16,
+        use_residual_anchor: bool = False,
+        anchor_channel: int = 2,
+        use_per_horizon_decoder: bool = False,
+        attn_dim: int = 64,
+        horizon_emb_dim: int = 16,
+        use_holiday_bypass: bool = True,
+        holiday_channel: int = -1,
         supports: list[torch.Tensor] | torch.Tensor | None = None,
     ) -> None:
         super().__init__()
@@ -150,6 +186,34 @@ class STGCN(nn.Module):
         self.cheb_k = int(cheb_k)
         self.dropout_p = float(dropout)
         self.station_emb_dim = int(station_emb_dim)
+        self.use_residual_anchor = bool(use_residual_anchor)
+        self.anchor_channel = int(anchor_channel)
+        self.use_per_horizon_decoder = bool(use_per_horizon_decoder)
+        self.attn_dim = int(attn_dim)
+        self.horizon_emb_dim = int(horizon_emb_dim)
+        self.use_holiday_bypass = bool(use_holiday_bypass)
+        self.holiday_channel = (
+            self.in_features + int(holiday_channel) if int(holiday_channel) < 0 else int(holiday_channel)
+        )
+
+        if self.use_residual_anchor:
+            if self.horizon > self.lookback:
+                raise ValueError(
+                    f"use_residual_anchor=True requires horizon ({self.horizon}) <= lookback ({self.lookback})."
+                )
+            if not (0 <= self.anchor_channel < self.in_features):
+                raise ValueError(
+                    f"anchor_channel ({self.anchor_channel}) out of range for in_features={self.in_features}."
+                )
+        if self.use_per_horizon_decoder and self.use_holiday_bypass:
+            if self.horizon > self.lookback:
+                raise ValueError(
+                    f"use_holiday_bypass=True requires horizon ({self.horizon}) <= lookback ({self.lookback})."
+                )
+            if not (0 <= self.holiday_channel < self.in_features):
+                raise ValueError(
+                    f"holiday_channel ({self.holiday_channel}) out of range for in_features={self.in_features}."
+                )
 
         if supports is None:
             # Placeholder buffer so `load_best_checkpoint(..., model_cls=STGCN)` can
@@ -192,18 +256,48 @@ class STGCN(nn.Module):
             dropout=self.dropout_p,
         )
 
-        # Collapse full lookback window `L` into a station representation, then project to `H`
-        head_dim = self.temporal_channels * 2
-        self.temporal_agg = nn.Conv2d(
-            self.temporal_channels,
-            head_dim,
-            kernel_size=(1, self.lookback),
-            padding=0,
-        )
-        self.head_norm = nn.LayerNorm(head_dim)
-        self.head_act = nn.GELU()
-        self.head_drop = nn.Dropout(self.dropout_p)
-        self.output_proj = nn.Linear(head_dim, self.horizon)
+        if not self.use_per_horizon_decoder:
+            # Legacy output head (preserved identically for existing checkpoints!)
+            head_dim = self.temporal_channels * 2
+            self.temporal_agg = nn.Conv2d(
+                self.temporal_channels,
+                head_dim,
+                kernel_size=(1, self.lookback),
+                padding=0,
+            )
+            self.head_norm = nn.LayerNorm(head_dim)
+            self.head_act = nn.GELU()
+            self.head_drop = nn.Dropout(self.dropout_p)
+            self.output_proj = nn.Linear(head_dim, self.horizon)
+            if self.use_residual_anchor:
+                nn.init.normal_(self.output_proj.weight, mean=0.0, std=0.05)
+                nn.init.zeros_(self.output_proj.bias)
+        else:
+            self.seq_norm = nn.LayerNorm(self.temporal_channels)
+            self.temporal_attn = _STGCNHorizonCrossAttention(
+                hidden_dim=self.temporal_channels,
+                attn_dim=self.attn_dim,
+                horizon=self.horizon,
+            )
+            self.ego_skip_proj = (
+                nn.Linear(self.in_features, self.temporal_channels) if self.horizon <= self.lookback else None
+            )
+            self.horizon_emb = (
+                nn.Embedding(self.horizon, self.horizon_emb_dim)
+                if self.horizon_emb_dim > 0
+                else None
+            )
+            ego_dim = self.temporal_channels if self.ego_skip_proj is not None else 0
+            bypass_dim = (1 if self.use_residual_anchor else 0) + (1 if self.use_holiday_bypass else 0)
+            dec_in = self.temporal_channels * 2 + ego_dim + self.horizon_emb_dim + bypass_dim
+
+            self.dec_norm = nn.LayerNorm(dec_in)
+            self.dec_fc1 = nn.Linear(dec_in, self.temporal_channels * 2)
+            self.dec_drop = nn.Dropout(self.dropout_p)
+            self.dec_out = nn.Linear(self.temporal_channels * 2, 1)
+            if self.use_residual_anchor:
+                nn.init.normal_(self.dec_out.weight, mean=0.0, std=0.05)
+                nn.init.zeros_(self.dec_out.bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -219,21 +313,53 @@ class STGCN(nn.Module):
                 f"got {tuple(x.shape)}"
             )
 
+        x_raw = x
         if self.station_emb is not None:
             node_ids = torch.arange(num_nodes, device=x.device)
             emb = self.station_emb(node_ids)  # (N, emb_dim)
             emb = emb.view(1, 1, num_nodes, self.station_emb_dim).expand(bsz, lookback, -1, -1)
-            x = torch.cat([x, emb], dim=-1)
+            x_in = torch.cat([x_raw, emb], dim=-1)
+        else:
+            x_in = x_raw
 
         # (B, L, N, F_total) -> (B, F_total, N, L)
-        h = x.permute(0, 3, 2, 1)
+        h = x_in.permute(0, 3, 2, 1)
         h = self.input_proj(h)
 
         h = self.block1(h, self.adj)
         h = self.block2(h, self.adj)
 
-        # (B, head_dim, N, 1) -> (B, N, head_dim) -> (B, N, H) -> (B, H, N)
-        h = self.temporal_agg(h).squeeze(-1).permute(0, 2, 1)
-        h = self.head_drop(self.head_act(self.head_norm(h)))
-        out = self.output_proj(h).permute(0, 2, 1).contiguous()
-        return out
+        if not self.use_per_horizon_decoder:
+            # (B, head_dim, N, 1) -> (B, N, head_dim) -> (B, N, H) -> (B, H, N)
+            h_agg = self.temporal_agg(h).squeeze(-1).permute(0, 2, 1)
+            h_agg = self.head_drop(self.head_act(self.head_norm(h_agg)))
+            out = self.output_proj(h_agg).permute(0, 2, 1).contiguous()
+            if self.use_residual_anchor:
+                anchor = x_raw[:, : self.horizon, :, self.anchor_channel].to(dtype=out.dtype)
+                out = anchor + out
+            return out
+
+        # Per-horizon cross-attention decoder: (B, C_t, N, L) -> (B, L, N, C_t)
+        states = self.seq_norm(h.permute(0, 3, 2, 1))
+        context = self.temporal_attn(states)  # (B, H, N, C_t)
+        h_last_exp = states[:, -1:, :, :].expand(-1, self.horizon, -1, -1)
+
+        dec_parts = [context, h_last_exp]
+        if self.ego_skip_proj is not None:
+            dec_parts.append(self.ego_skip_proj(x_raw[:, : self.horizon, :, :]).to(dtype=context.dtype))
+        if self.horizon_emb is not None:
+            h_ids = torch.arange(self.horizon, device=x_raw.device)
+            h_emb = self.horizon_emb(h_ids).view(1, self.horizon, 1, self.horizon_emb_dim)
+            dec_parts.append(h_emb.expand(bsz, -1, num_nodes, -1).to(dtype=context.dtype))
+
+        anchor = None
+        if self.use_residual_anchor:
+            anchor = x_raw[:, : self.horizon, :, self.anchor_channel]
+            dec_parts.append(anchor.unsqueeze(-1).to(dtype=context.dtype))
+        if self.use_holiday_bypass:
+            target_hol = x_raw[:, : self.horizon, :, self.holiday_channel : self.holiday_channel + 1]
+            dec_parts.append(target_hol.to(dtype=context.dtype))
+
+        fused = torch.cat(dec_parts, dim=-1)
+        delta = self.dec_out(self.dec_drop(F.gelu(self.dec_fc1(self.dec_norm(fused))))).squeeze(-1)
+        return (anchor.to(dtype=delta.dtype) + delta) if anchor is not None else delta
