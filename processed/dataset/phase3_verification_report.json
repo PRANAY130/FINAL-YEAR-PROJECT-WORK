@@ -21,7 +21,7 @@
   },
   "gate3_dataloaders": {
     "passed": true,
-    "train_windows_H19": 83107,
+    "train_windows_H19": 83126,
     "val_windows_H19": 6917,
     "test_windows_H19": 13871,
     "train_batches_bs64": 1299,

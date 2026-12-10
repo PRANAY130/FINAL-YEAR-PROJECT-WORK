@@ -1,7 +1,7 @@
 # Phase 4: Baseline & STGNN Modeling, Benchmarking & Ablations — Team Plan
 
 > **Owner / Lead**: Pranay De · **Scope**: Train, tune, and benchmark all Non-Graph Baselines, Static-Graph STGNNs, Adaptive/Hybrid STGNNs (`Hybrids 1–5`), and Scientific Ablations (`D3, D6, D9`) on identical Phase 3 data & Fleet-Minimization metrics.
-> **Locked Dataset & Splits**: `266` Seoul Metro stations (`2011–2025`, `104,101` 19-slot steps, **`F = 11` input features including `target_is_kr_holiday`**) · **Train** `2011–2022` (`83,107` windows) | **Val** `2023` (`6,917` windows) | **Test** `2024–2025` (`13,871` windows) · **Default Horizon**: `H = 19` (`1` full operating day) · **Baseline Floor to Beat (`00_seasonal_naive`)**: Val `2023` **`MAE = 97.94 | Acc = 88.21% | R2 = 90.57%`** (Peak `152.14`) | Test `2024–2025` **`MAE = 108.88 | Acc = 87.34% | R2 = 88.76%`** (Peak `178.20`).
+> **Locked Dataset & Splits**: `266` Seoul Metro stations (`2011–2025`, `104,101` 19-slot steps, **`F = 11` input features including target-aligned `boarding_last_week` `[t-133..t-115]` & `target_is_kr_holiday`**) · **Train** `2011–2022` (`83,126` windows) | **Val** `2023` (`6,917` windows) | **Test** `2024–2025` (`13,871` windows) · **Default Horizon**: `H = 19` (`1` full operating day) · **Baseline Floor to Beat (`00_seasonal_naive`)**: Val `2023` **`MAE = 97.94 | Acc = 88.21% | R2 = 90.57%`** (Peak `152.14`) | Test `2024–2025` **`MAE = 108.88 | Acc = 87.34% | R2 = 88.76%`** (Peak `178.20`).
 > **Strict Workspace Rules**:
 > - **NEVER** modify anything inside `d:\MY PROJECTS\SIH-2026`.
 > - **IGNORE** legacy non-functional files in `Project/`.
@@ -179,7 +179,7 @@ git push origin main
 
 | Setting | Recommended Default | Why |
 | :--- | :--- | :--- |
-| **Training Loss** | `COVIDWeightedLoss(loss_type="huber", huber_delta=1.0)` | Smooth near zero like MSE (crisp convergence) + linear on giant Gangnam rush-hour spikes like MAE (no exploding gradients). *(`"mae"` is also great to test on Val 2023.)* |
+| **Training Loss** | `COVIDWeightedLoss(loss_type="mae")` **or** `COVIDWeightedLoss("huber", huber_delta=0.1)` | **Critical scale note**: Because `boarding_std = 1151.52`, `huber_delta=1.0` acts like pure MSE up to `1,152` passengers! Use `"mae"` (directly optimizes MAE & WAPE) or `huber_delta=0.1` (`~115` passengers) for L1 gradients on medium/large errors. |
 | **COVID Weight** | `covid_weight=(0.3, 0.6)` *(Phase 3 default)* | Keep locked across Stages 1–3 so all models are compared fairly; sweep only in Stage 4! |
 | **Optimizer & LR** | `AdamW(lr=1e-3, weight_decay=1e-4)` | Stable default for Conv & RNN STGNNs (use `lr=5e-4` for Attention/ASTGCN). |
 | **LR Scheduler** | `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` | Automatically lowers LR when `Val (2023) MAE` plateaus. |

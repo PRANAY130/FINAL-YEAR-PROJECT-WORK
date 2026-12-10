@@ -10,7 +10,7 @@
 
 | What You Need | Ready-Made Function | Exact Output |
 | :--- | :--- | :--- |
-| **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,107` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 11)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)` |
+| **Train / Val / Test Data** | `from src.data.stgnn_dataset import create_dataloaders` | Auto-builds `processed/dataset/*.npy` (~15–20s on first run, **no API key needed**) & verifies SHA-256!<br>• **Train (`2011–2022`)**: `83,126` windows (`1,299` batches @ `bs=64`)<br>• **Val (`2023`)**: `6,917` windows<br>• **Test (`2024–2025`)**: `13,871` windows<br>• Batch shapes: `x: (B, 19, 266, 11)`, `y: (B, 19, 266)` *(Boarding ONLY)*, `w: (B, 19)`<br>• Channel #2 (`boarding_last_week`) is **target-aligned** (`[t-133..t-115]`, exact 7 days before `y`, zero leakage!) and Channel #10 is `target_is_kr_holiday`! |
 | **Normalized Graphs** | `from src.models.graph_loader import load_graphs` | Loads & normalizes any of our `10` static/hybrid presets (`none`, `bin`, `type`, `dist`, `sim_train`, `hybrid_dist_sim`, `hybrid_dist_adp`, `hybrid_triple`, `hybrid_dynamic`, `hybrid_multiphys`) in `symmetric`, `bidirectional`, or `sparse_pyg` format straight onto your GPU/CPU. |
 | **Loss & Grading** | `from src.models.metrics import COVIDWeightedLoss, inverse_scale_boarding, evaluate_predictions` | Shared COVID-weighted loss (`"huber"` or `"mae"`) + real-passenger scorecard (**Overall MAE/RMSE/WAPE/Accuracy%/$R^2$%/sMAPE**, **Multi-Horizon `+1h..+19h`**, and **Morning/Evening Rush-Hour MAE, Accuracy% & Under-Prediction Rate**). |
 | **Auto-Ranking Saves** | `from src.models.checkpoint_manager import ...` | Auto-saves to Google Drive (`My Drive/FYP_SeoulMetro/checkpoints/`) on Colab or local `checkpoints/`. Keeps your #1 best trial in `best_models/` and archives older trials + `last_resume.pt` in `other_models/<model_key>/`. |
@@ -102,7 +102,11 @@ Your clean model class in `src/models/<your_model>.py` MUST follow this exact si
 - **Static graphs**: Pass `supports` from `load_graphs(...)` and store them via `self.register_buffer(...)`.
 
 ### Recommended Starting Training Hyperparameters *(Tweak Freely on Val 2023!)*
-- **Loss**: `COVIDWeightedLoss(loss_type="huber", huber_delta=1.0)` *(or test `"mae"` on Val 2023)*
+- **Loss**: `COVIDWeightedLoss(loss_type="mae")` **or** `COVIDWeightedLoss(loss_type="huber", huber_delta=0.1)` *(Do **NOT** use `huber_delta=1.0` — since `boarding_std = 1151.52`, `delta=1.0` acts like pure MSE up to `1,152` passengers!)*
+- **High-Impact STGNN Modeling Tips**:
+  1. **Residual 7-Day Anchor**: Channel #2 (`x[:, :horizon, :, 2]`) is now the exact 7-day-ago standardized boarding (`Val MAE = 97.94` before Epoch 1!). Predicting **`y_hat = x[:, :horizon, :, 2] + delta`** lets your model learn clean corrections instead of re-learning 266 station scales from scratch.
+  2. **Avoid Over-Smoothing**: Because we use global Z-score scaling, always include an **ego/self residual skip** (`x_proj + gcn(x_proj, adj)` or `(1 - γ)*h_self + γ*(adj @ h)`) so mega-hubs like `222 Gangnam` aren't blurred toward smaller neighbors.
+  3. **Per-Horizon Decoding & Holiday Bypass**: Keep distinct per-hour decoding (e.g., `H` horizon queries) and bypass `target_is_kr_holiday` (`x[:, :horizon, :, -1:]`) directly to the output head so midnight holiday transitions stay sharp!
 - **COVID Weight**: Keep default `covid_weight=(0.3, 0.6)` across all Tracks 1–5 for fair comparison!
 - **Optimizer / LR**: `AdamW(lr=1e-3, weight_decay=1e-4)` *(use `lr=5e-4` for Attention/ASTGCN)*
 - **Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` watching **`Val (2023) MAE`**
