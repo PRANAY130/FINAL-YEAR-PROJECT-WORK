@@ -1,0 +1,231 @@
+{
+  "schema_version": "phase4_scorecard_v1",
+  "saved_at_utc": "2026-12-10T08:51:59.708815+00:00",
+  "run_name": "03a_stgcn_bin",
+  "model_name": "STGCN_bin",
+  "is_stgnn": true,
+  "graph_mode": "bin",
+  "graph_norm": "symmetric",
+  "owner": "Rudranil",
+  "hyperparams": {
+    "lookback": 19,
+    "in_features": 11,
+    "horizon": 19,
+    "num_nodes": 266,
+    "temporal_channels": 64,
+    "spatial_channels": 32,
+    "kernel_size": 3,
+    "cheb_k": 2,
+    "dropout": 0.15,
+    "station_emb_dim": 16,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "loss_type": "huber",
+    "covid_weight": [
+      0.3,
+      0.6
+    ],
+    "best_epoch": 59,
+    "seed": 42
+  },
+  "notes": "Track 1 Sub-Model 1: STGCN with unweighted binary physical graph A_bin (299 edges, symmetric norm).",
+  "val_2023": {
+    "num_samples": 6917,
+    "horizon": 19,
+    "num_nodes": 266,
+    "overall": {
+      "MAE": 66.5764,
+      "RMSE": 141.7676,
+      "WAPE_pct": 8.017,
+      "Accuracy_pct": 91.983,
+      "R2_pct": 98.2361,
+      "sMAPE_pct": 12.2239,
+      "under_prediction_rate_pct": 46.02
+    },
+    "horizons": {
+      "+1h": {
+        "MAE": 64.541,
+        "RMSE": 131.3532,
+        "WAPE_pct": 7.7736,
+        "Accuracy_pct": 92.2264,
+        "R2_pct": 98.4857,
+        "sMAPE_pct": 12.3545,
+        "under_prediction_rate_pct": 45.91
+      },
+      "+2h": {
+        "MAE": 63.9467,
+        "RMSE": 130.9909,
+        "WAPE_pct": 7.7021,
+        "Accuracy_pct": 92.2979,
+        "R2_pct": 98.494,
+        "sMAPE_pct": 12.1751,
+        "under_prediction_rate_pct": 46.7
+      },
+      "+3h": {
+        "MAE": 63.6066,
+        "RMSE": 130.3412,
+        "WAPE_pct": 7.6611,
+        "Accuracy_pct": 92.3389,
+        "R2_pct": 98.5089,
+        "sMAPE_pct": 12.0292,
+        "under_prediction_rate_pct": 45.93
+      },
+      "+6h": {
+        "MAE": 65.013,
+        "RMSE": 135.9663,
+        "WAPE_pct": 7.8298,
+        "Accuracy_pct": 92.1702,
+        "R2_pct": 98.3773,
+        "sMAPE_pct": 12.2976,
+        "under_prediction_rate_pct": 42.44
+      },
+      "+12h": {
+        "MAE": 67.3459,
+        "RMSE": 145.3517,
+        "WAPE_pct": 8.1091,
+        "Accuracy_pct": 91.8909,
+        "R2_pct": 98.1457,
+        "sMAPE_pct": 12.0766,
+        "under_prediction_rate_pct": 45.87
+      },
+      "+19h": {
+        "MAE": 73.4883,
+        "RMSE": 157.3755,
+        "WAPE_pct": 8.8469,
+        "Accuracy_pct": 91.1531,
+        "R2_pct": 97.8269,
+        "sMAPE_pct": 13.319,
+        "under_prediction_rate_pct": 46.94
+      }
+    },
+    "rush_hours": {
+      "morning_rush_07_09": {
+        "MAE": 69.696,
+        "RMSE": 113.0172,
+        "WAPE_pct": 5.7362,
+        "Accuracy_pct": 94.2638,
+        "R2_pct": 99.299,
+        "sMAPE_pct": 10.0978,
+        "under_prediction_rate_pct": 50.73
+      },
+      "evening_rush_17_20": {
+        "MAE": 99.2455,
+        "RMSE": 208.775,
+        "WAPE_pct": 7.3817,
+        "Accuracy_pct": 92.6183,
+        "R2_pct": 98.6083,
+        "sMAPE_pct": 10.131,
+        "under_prediction_rate_pct": 45.88
+      },
+      "combined_peak_rush": {
+        "MAE": 87.4257,
+        "RMSE": 176.8088,
+        "WAPE_pct": 6.7631,
+        "Accuracy_pct": 93.2369,
+        "R2_pct": 98.8032,
+        "sMAPE_pct": 10.1177,
+        "under_prediction_rate_pct": 47.82
+      }
+    }
+  },
+  "test_2024_2025": {
+    "num_samples": 13871,
+    "horizon": 19,
+    "num_nodes": 266,
+    "overall": {
+      "MAE": 73.7441,
+      "RMSE": 167.7438,
+      "WAPE_pct": 8.5729,
+      "Accuracy_pct": 91.4271,
+      "R2_pct": 97.6527,
+      "sMAPE_pct": 12.6455,
+      "under_prediction_rate_pct": 49.07
+    },
+    "horizons": {
+      "+1h": {
+        "MAE": 70.033,
+        "RMSE": 152.1406,
+        "WAPE_pct": 8.1456,
+        "Accuracy_pct": 91.8544,
+        "R2_pct": 98.0683,
+        "sMAPE_pct": 12.5001,
+        "under_prediction_rate_pct": 47.63
+      },
+      "+2h": {
+        "MAE": 70.0924,
+        "RMSE": 152.9184,
+        "WAPE_pct": 8.1523,
+        "Accuracy_pct": 91.8477,
+        "R2_pct": 98.0485,
+        "sMAPE_pct": 12.4764,
+        "under_prediction_rate_pct": 48.79
+      },
+      "+3h": {
+        "MAE": 69.9542,
+        "RMSE": 153.2439,
+        "WAPE_pct": 8.1355,
+        "Accuracy_pct": 91.8645,
+        "R2_pct": 98.0402,
+        "sMAPE_pct": 12.3477,
+        "under_prediction_rate_pct": 48.5
+      },
+      "+6h": {
+        "MAE": 71.7036,
+        "RMSE": 161.4842,
+        "WAPE_pct": 8.3373,
+        "Accuracy_pct": 91.6627,
+        "R2_pct": 97.824,
+        "sMAPE_pct": 12.6377,
+        "under_prediction_rate_pct": 45.62
+      },
+      "+12h": {
+        "MAE": 74.8674,
+        "RMSE": 172.0369,
+        "WAPE_pct": 8.7026,
+        "Accuracy_pct": 91.2974,
+        "R2_pct": 97.5309,
+        "sMAPE_pct": 12.5454,
+        "under_prediction_rate_pct": 49.24
+      },
+      "+19h": {
+        "MAE": 81.4115,
+        "RMSE": 185.4456,
+        "WAPE_pct": 9.4599,
+        "Accuracy_pct": 90.5401,
+        "R2_pct": 97.1331,
+        "sMAPE_pct": 13.8045,
+        "under_prediction_rate_pct": 50.07
+      }
+    },
+    "rush_hours": {
+      "morning_rush_07_09": {
+        "MAE": 76.1533,
+        "RMSE": 138.3176,
+        "WAPE_pct": 6.2284,
+        "Accuracy_pct": 93.7716,
+        "R2_pct": 98.934,
+        "sMAPE_pct": 10.5727,
+        "under_prediction_rate_pct": 51.43
+      },
+      "evening_rush_17_20": {
+        "MAE": 111.2566,
+        "RMSE": 242.7208,
+        "WAPE_pct": 8.0228,
+        "Accuracy_pct": 91.9772,
+        "R2_pct": 98.2005,
+        "sMAPE_pct": 10.5958,
+        "under_prediction_rate_pct": 48.61
+      },
+      "combined_peak_rush": {
+        "MAE": 97.2153,
+        "RMSE": 207.3662,
+        "WAPE_pct": 7.3585,
+        "Accuracy_pct": 92.6415,
+        "R2_pct": 98.4007,
+        "sMAPE_pct": 10.5866,
+        "under_prediction_rate_pct": 49.74
+      }
+    }
+  }
+}
