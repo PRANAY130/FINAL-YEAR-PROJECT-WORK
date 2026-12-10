@@ -79,11 +79,12 @@ class _SpatialGraphConv(nn.Module):
         Returns:
             out : (B, C_out, N, L)
         """
-        adj_cast = adj.to(dtype=x.dtype)
+        adj_t = adj.to(dtype=x.dtype).t()
         supports = [x]
         cur = x
         for _ in range(1, self.cheb_k):
-            cur = torch.einsum("nm,bcmt->bcnt", adj_cast, cur)
+            # Permute node dim last so matmul dispatches a contiguous Tensor-Core GEMM
+            cur = torch.matmul(cur.permute(0, 1, 3, 2), adj_t).permute(0, 1, 3, 2)
             supports.append(cur)
         h = torch.cat(supports, dim=1)
         return self.act(self.proj(h))
@@ -114,7 +115,7 @@ class _STConvBlock(nn.Module):
         h = self.temp2(h)
         out = x + h
         # Normalize across channel dimension: (B, C_t, N, L) -> (B, L, N, C_t) -> (B, C_t, N, L)
-        out = self.norm(out.permute(0, 3, 2, 1)).permute(0, 3, 2, 1).contiguous()
+        out = self.norm(out.permute(0, 3, 2, 1)).permute(0, 3, 2, 1)
         return self.dropout(out)
 
 
@@ -225,14 +226,14 @@ class STGCN(nn.Module):
             x = torch.cat([x, emb], dim=-1)
 
         # (B, L, N, F_total) -> (B, F_total, N, L)
-        h = x.permute(0, 3, 2, 1).contiguous()
+        h = x.permute(0, 3, 2, 1)
         h = self.input_proj(h)
 
         h = self.block1(h, self.adj)
         h = self.block2(h, self.adj)
 
         # (B, head_dim, N, 1) -> (B, N, head_dim) -> (B, N, H) -> (B, H, N)
-        h = self.temporal_agg(h).squeeze(-1).permute(0, 2, 1).contiguous()
+        h = self.temporal_agg(h).squeeze(-1).permute(0, 2, 1)
         h = self.head_drop(self.head_act(self.head_norm(h)))
         out = self.output_proj(h).permute(0, 2, 1).contiguous()
         return out
