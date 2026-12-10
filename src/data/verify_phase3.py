@@ -162,6 +162,12 @@ def gate3_dataloaders_and_runtime_options() -> dict:
     assert float(bb_item["x"][:, 0, 8].max()) == 0.0, "Expected yesterday (2024-05-14) is_kr_holiday == 0.0"
     assert float(bb_item["x"][:, 0, 10].min()) == 1.0, "Expected target (2024-05-15 Buddha's Birthday) target_is_kr_holiday == 1.0"
 
+    # Verify target-aligned 7-day weekly lag: x[:, :, 2] == normalized flows[t - 133 : t - 114, :, 0] (exact 7d before y!)
+    t_val0 = int(va.dataset.valid_starts[0])
+    expected_lag_norm = (flows_raw[t_val0 - 133 : t_val0 - 114, :, 0] - scaler["boarding_mean"]) / scaler["boarding_std"]
+    actual_lag_norm = val_item0["x"][:, :, 2].numpy()
+    assert np.allclose(actual_lag_norm, expected_lag_norm, atol=1e-5), "boarding_last_week is NOT aligned 7 days before target!"
+
     # 2. Verify H=3 + use_alighting=False + single float covid_weight=0.5 (without modifying disk!)
     tr3, va3, _, _ = create_dataloaders(batch_size=32, lookback=19, horizon=3, covid_weight=0.5, use_alighting=False)
     b3 = next(iter(tr3))

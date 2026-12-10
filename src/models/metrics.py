@@ -32,7 +32,14 @@ class COVIDWeightedLoss(nn.Module):
     Accepts per-target-hour weights `w` of shape (Batch, Horizon) (or None for unweighted).
     """
 
-    def __init__(self, loss_type: str = "huber", huber_delta: float = 1.0) -> None:
+    def __init__(self, loss_type: str = "huber", huber_delta: float = 0.1) -> None:
+        """
+        Args:
+            loss_type   : 'huber' (SmoothL1) or 'mae' (L1, directly optimizes MAE & WAPE).
+            huber_delta : L2->L1 cutoff in Z-score units. Default 0.1 (~115 passengers/hour
+                          given boarding_std=1151.52) so typical errors receive L1 gradients
+                          instead of acting like pure MSE (which happens if delta=1.0).
+        """
         super().__init__()
         if loss_type not in ("huber", "mae"):
             raise ValueError(f"loss_type must be 'huber' or 'mae', got '{loss_type}'")

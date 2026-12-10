@@ -155,9 +155,12 @@ class SeoulMetroDataset(Dataset):
         self.num_nodes = int(flows_norm.shape[1])
         self.total_steps = int(flows_norm.shape[0])
 
-        # When weekly lag is enabled, input spans [t - lookback, t) and its 7-day-prior
-        # weekly lag spans [t - lookback - 133, t - 133), so t must be >= lookback + 133.
-        min_past = (self.lookback + WEEKLY_LAG_STEPS) if self.use_weekly_lag else self.lookback
+        # When weekly lag is enabled, target y spans [t, t + horizon) and target-aligned
+        # `boarding_last_week` spans [t - 133, t - 133 + lookback) (exact 7 days before target,
+        # strictly < t with zero leakage when lookback <= 133). Thus t must be >= max(lookback, 133).
+        if self.use_weekly_lag and self.lookback > WEEKLY_LAG_STEPS:
+            raise ValueError(f"lookback ({self.lookback}) cannot exceed WEEKLY_LAG_STEPS ({WEEKLY_LAG_STEPS}).")
+        min_past = max(self.lookback, WEEKLY_LAG_STEPS) if self.use_weekly_lag else self.lookback
 
         # Valid target start indices `t` such that target `[t .. t + horizon - 1]` stays STRICTLY inside [split_start, split_end)
         if split == "train" or strict_self_contained:
@@ -206,9 +209,10 @@ class SeoulMetroDataset(Dataset):
         if self.use_alighting:
             parts.append(self.flows_norm[s0:s1, :, 1:2])  # (L, N, 1) alighting
         if self.use_weekly_lag:
-            # Exact same 19-hour window 7 days earlier (t - lookback - 133 .. t - 133) -> strictly historical!
-            w0 = s0 - WEEKLY_LAG_STEPS
-            w1 = s1 - WEEKLY_LAG_STEPS
+            # Target-aligned 7-day-prior boarding [t - 133 .. t - 133 + lookback - 1]:
+            # exact same day-of-week & hour as target y[k] (6-7 full days strictly before t -> zero leakage!)
+            w0 = t - WEEKLY_LAG_STEPS
+            w1 = w0 + self.lookback
             parts.append(self.flows_norm[w0:w1, :, 0:1])  # (L, N, 1) boarding_last_week
 
         # Broadcast time_feats (L, 7) -> (L, N, 7) on the fly (zero extra disk bloat!)
