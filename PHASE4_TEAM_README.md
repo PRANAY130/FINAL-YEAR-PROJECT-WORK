@@ -181,6 +181,29 @@ save_scorecard(
 
 ---
 
+## 7B. Zero-Accuracy-Loss GPU Speedups & Cloud Tips *(Verified in Track 1)*
+
+If your model is running slowly per epoch on Colab T4 or Kaggle, apply these **0%-accuracy-loss** systems optimizations inside **your own** `.ipynb` / `.py` without modifying shared Phase 3 files (`stgnn_dataset.py` stays untouched!):
+
+1. **Enable cuDNN Auto-Tuning & Fast Matmul**:
+   ```python
+   if torch.cuda.is_available():
+       torch.backends.cudnn.benchmark = True
+       torch.set_float32_matmul_precision("high")
+   ```
+2. **Prefer Contiguous `torch.matmul` Over Strided `torch.einsum`**:
+   - Avoid `torch.einsum("nm,bcmt->bcnt", adj, cur)` inside hot loops; permute the node dimension last (`cur.permute(0, 1, 3, 2)`) and call `torch.matmul(..., adj.t())` so CUDA uses contiguous Tensor-Core GEMM.
+   - **Backward-compatibility rule**: If you already have saved `.pt` checkpoints, keep layer names and parameter shapes unchanged when optimizing `forward()` so `load_best_checkpoint(...)` still loads old weights cleanly.
+3. **GPU-Resident Batch Slicing + GPU-Side Val MAE** *(see `notebooks/03_STGCN.ipynb` Cell 3 for copyable `_GPUDatasetCache`, `_FastSplitLoader`, and `evaluate_fast_val`)*:
+   - The shared Phase 3 arrays (`flows_norm`, `time_feats`, `loss_weights`, `slot_indices`) total only **`~215 MiB`** (~1.4% of a 15 GB T4 GPU). Gathering `(B, 19, 266, 11)` batches directly on GPU eliminates `90,024` Python `__getitem__` calls and CPU→GPU copies per epoch with exact `atol=1e-6` parity.
+   - Compute `Val MAE` & `Peak Rush MAE` on GPU tensors during the training loop (`evaluate_fast_val`), and reserve full NumPy `evaluate_predictions(...)` for the final champion `Val` & `Test` scorecard cell.
+   - Or at minimum, pass `num_workers=2` (on Linux Colab/Kaggle) into `create_dataloaders(..., num_workers=2)`.
+4. **Kaggle & Colab File-Saving Safety**:
+   - **Kaggle**: Under **Settings → Persistence**, select **`Files only`**. Because Kaggle's Output sidebar often hides deep repo subfolders (`checkpoints/`), copy your finished files to `/kaggle/working/` (e.g., `!cp checkpoints/best_models/<key>_best.pt /kaggle/working/`) and click **`↻` Refresh** (or use a base64 `HTML` download link) right after each model finishes.
+   - **Colab**: Use a `My Drive/FYP_SeoulMetro/` folder **owned by the active Google account** (not a shared folder from another account) to prevent Drive FUSE from creating `last_resume (1).pt` collision copies during epoch overwrites.
+
+---
+
 ## 8. How to Push Directly to `main` *(Zero-Conflict Delivery Checklist)*
 
 Before pushing, verify:
