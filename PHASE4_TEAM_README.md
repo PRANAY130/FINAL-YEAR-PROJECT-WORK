@@ -112,8 +112,8 @@ Your clean model class in `src/models/<your_model>.py` MUST follow this exact si
      - Reserve full Temporal/Spatial Attention strictly for **`A3T-GCN`** and **`ASTGCN`**, where attention IS the defining paper architecture!
 - **COVID Weight**: Keep default `covid_weight=(0.3, 0.6)` across all Tracks 1–5 for fair comparison!
 - **Optimizer / LR**: `AdamW(lr=1e-3, weight_decay=1e-4)` *(use `lr=5e-4` for Attention/ASTGCN)*
-- **Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` watching **`Val (2023) MAE`**
-- **Stability & Speed**: `clip_grad_norm_(model.parameters(), 5.0)`, `max_epochs=60`, `early_stop_patience=10`, **`batch_size=128` on Colab T4 / Kaggle (`15 GB` VRAM)** for Conv/WaveNet/STGCN (`64` on 4 GB laptops or RNNs, `32` for `ASTGCN`), `seed=42`, and `torch.amp.autocast("cuda")` (`fp16`)!
+- **LR Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=3)` watching **`Val (2023) MAE`**
+- **Stability & Speed**: `clip_grad_norm_(model.parameters(), 5.0)`, `max_epochs=60`, **`early_stop_patience=7` with `min_delta=0.05` pax** *(still save best weights on any strict improvement `val_mae < best_val_mae`, but only reset `epochs_no_improve = 0` when `val_mae < best_val_mae - 0.05` so `0.01`-pax noise doesn't burn extra GPU quota!)*, **`batch_size=128` on Colab T4 / Kaggle (`15 GB` VRAM)** for Conv/WaveNet/STGCN (`64` on 4 GB laptops or RNNs, `32` for `ASTGCN`), `seed=42`, and `torch.amp.autocast("cuda")` (`fp16`)!
 
 ---
 

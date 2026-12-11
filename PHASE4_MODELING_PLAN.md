@@ -182,9 +182,9 @@ git push origin main
 | **Training Loss** | `COVIDWeightedLoss(loss_type="mae")` **or** `COVIDWeightedLoss("huber", huber_delta=0.1)` | **Critical scale note**: Because `boarding_std = 1151.52`, `huber_delta=1.0` acts like pure MSE up to `1,152` passengers! Use `"mae"` (directly optimizes MAE & WAPE) or `huber_delta=0.1` (`~115` passengers) for L1 gradients on medium/large errors. |
 | **COVID Weight** | `covid_weight=(0.3, 0.6)` *(Phase 3 default)* | Keep locked across Stages 1–3 so all models are compared fairly; sweep only in Stage 4! |
 | **Optimizer & LR** | `AdamW(lr=1e-3, weight_decay=1e-4)` | Stable default for Conv & RNN STGNNs (use `lr=5e-4` for Attention/ASTGCN). |
-| **LR Scheduler** | `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` | Automatically lowers LR when `Val (2023) MAE` plateaus. |
+| **LR Scheduler** | `ReduceLROnPlateau(mode="min", factor=0.5, patience=3)` | Automatically lowers LR when `Val (2023) MAE` plateaus (allows 1 full LR drop + 3–4 epochs inside patience=7). |
 | **Grad Clipping** | `clip_grad_norm_(model.parameters(), max_norm=5.0)` | Prevents RNN (`GRU`/`DCRNN`/`AGCRN`) gradient spikes. |
-| **Epochs & Early Stop** | `max_epochs=60`, `early_stop_patience=10` | Watches real-passenger **`Val (2023) MAE`** after every epoch. |
+| **Epochs & Early Stop** | `max_epochs=60`, **`early_stop_patience=7`**, **`min_delta=0.05` pax** | Watches real-passenger **`Val (2023) MAE`**; saves weights on any strict drop (`val_mae < best_val_mae`) but only resets early-stop counter when improvement ≥ `0.05` pax (saves ~25–35% Kaggle/Colab GPU quota). |
 | **Batch Size & AMP** | `batch_size=64` (`32` for `ASTGCN`), `fp16` AMP on CUDA | Cuts Colab T4 training time nearly in half (~15–35 min per STGNN run). |
 | **Random Seed** | `42` | Reproducible runs across laptops & Colab. |
 
