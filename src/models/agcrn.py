@@ -1,7 +1,7 @@
 """
 Phase 4 — STGNN Track 2B: Adaptive Graph Convolutional Recurrent Network (AGCRN).
 
-Implements Bai et al. (NeurIPS 2020) upgraded for direct 1-day multi-step Seoul Metro
+Implements pure Bai et al. (NeurIPS 2020) adapted for direct 1-day multi-step Seoul Metro
 boarding demand prediction (`L=19 -> H=19` or `H=3`) with ZERO manual maps (`mode="none"`):
   1. Data-Adaptive Graph Generation (DAGG):
        A_adp = Softmax(ReLU(E @ E^T)) from trainable station embeddings E (N, d)
@@ -9,9 +9,9 @@ boarding demand prediction (`L=19 -> H=19` or `H=3`) with ZERO manual maps (`mod
        W_G = E @ W_pool,  b_G = E @ b_pool (low-rank node-specific graph filters
        keeping ego `I` separate from adaptive neighbors `A_adp`)
   3. Stacked AGCRN-GRU encoder across all `L` lookback slots
-  4. Per-Horizon Cross-Attention Decoder + Unmixed Ego Skip + Direct
-     `target_is_kr_holiday` Bypass + **Residual 7-Day Anchor Forecasting**:
-       `y_hat = anchor_7d + delta_theta(x)`
+  4. Fast native `(B, N, hidden_dim) -> (B, H, N)` projection head (`17k` tokens,
+     NO heavy cross-attention!) + **Residual 7-Day Anchor Forecasting** (`y_hat = anchor_7d + delta`)
+     + lightweight `< 1 ms` exogenous `target_is_kr_holiday` linear skip.
 
 Contract:
   - Input  `x`     : (B, L=19, N=266, F=11) float32
@@ -20,7 +20,6 @@ Contract:
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import torch
@@ -109,34 +108,6 @@ class _AGCRNCell(nn.Module):
         return z * h_prev + (1.0 - z) * hc
 
 
-class _HorizonCrossAttention(nn.Module):
-    """Per-horizon temporal cross-attention over AGCRN hidden states."""
-
-    def __init__(self, hidden_dim: int, attn_dim: int, horizon: int) -> None:
-        super().__init__()
-        self.attn_dim = int(attn_dim)
-        self.horizon = int(horizon)
-        self.scale = 1.0 / math.sqrt(float(self.attn_dim))
-        self.key_proj = nn.Linear(hidden_dim, self.attn_dim)
-        self.horizon_queries = nn.Parameter(torch.empty(self.horizon, self.attn_dim))
-        nn.init.xavier_uniform_(self.horizon_queries)
-
-    def forward(self, states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """
-        Args:
-            states : (B, L, N, C)
-        Returns:
-            context : (B, H, N, C)
-            weights : (B, H, L, N)
-        """
-        keys = self.key_proj(states).float()  # (B, L, N, D_a)
-        queries = self.horizon_queries.float()  # (H, D_a)
-        energy = torch.einsum("hd,blnd->bhln", queries, keys) * self.scale
-        alpha = F.softmax(energy, dim=2)
-        context = torch.einsum("bhln,blnc->bhnc", alpha, states.float()).to(dtype=states.dtype)
-        return context, alpha.to(dtype=states.dtype)
-
-
 class AGCRN(nn.Module):
     """
     Adaptive Graph Convolutional Recurrent Network for Seoul Metro station-line
@@ -154,8 +125,6 @@ class AGCRN(nn.Module):
         cheb_k: int = 2,
         num_layers: int = 2,
         dropout: float = 0.15,
-        attn_dim: int = 64,
-        horizon_emb_dim: int = 16,
         use_residual_anchor: bool = True,
         anchor_channel: int = 2,
         use_holiday_bypass: bool = True,
@@ -176,8 +145,6 @@ class AGCRN(nn.Module):
         self.cheb_k = int(cheb_k)
         self.num_layers = int(num_layers)
         self.dropout_p = float(dropout)
-        self.attn_dim = int(attn_dim)
-        self.horizon_emb_dim = int(horizon_emb_dim)
         self.use_residual_anchor = bool(use_residual_anchor)
         self.anchor_channel = int(anchor_channel)
         self.use_holiday_bypass = bool(use_holiday_bypass)
@@ -219,52 +186,37 @@ class AGCRN(nn.Module):
             ]
         )
         self.layer_drop = nn.Dropout(self.dropout_p) if self.num_layers > 1 else nn.Identity()
-        self.seq_norm = nn.LayerNorm(self.hidden_dim)
 
-        self.temporal_attn = _HorizonCrossAttention(
-            hidden_dim=self.hidden_dim,
-            attn_dim=self.attn_dim,
-            horizon=self.horizon,
+        # Fast native per-station multi-step head: (B, N, hidden_dim) -> (B, N, H)
+        self.head = nn.Sequential(
+            nn.LayerNorm(self.hidden_dim),
+            nn.Linear(self.hidden_dim, self.hidden_dim),
+            nn.GELU(),
+            nn.Dropout(self.dropout_p),
+            nn.Linear(self.hidden_dim, self.horizon),
         )
-        self.ego_skip_proj = (
-            nn.Linear(self.in_features, self.hidden_dim) if self.horizon <= self.lookback else None
-        )
-        self.horizon_emb = (
-            nn.Embedding(self.horizon, self.horizon_emb_dim)
-            if self.horizon_emb_dim > 0
-            else None
-        )
-
-        # Per-horizon decoder inputs:
-        #   [horizon_context (C), h_last (C), ego_skip (C), node_emb (d),
-        #    horizon_emb (H_emb), anchor_h (0/1), target_holiday_h (0/1)]
-        ego_dim = self.hidden_dim if self.ego_skip_proj is not None else 0
-        bypass_dim = (1 if self.use_residual_anchor else 0) + (1 if self.use_holiday_bypass else 0)
-        head_in = self.hidden_dim * 2 + ego_dim + self.embed_dim + self.horizon_emb_dim + bypass_dim
-
-        self.head_norm = nn.LayerNorm(head_in)
-        self.head_fc1 = nn.Linear(head_in, self.hidden_dim)
-        self.head_drop = nn.Dropout(self.dropout_p)
-        self.head_out = nn.Linear(self.hidden_dim, 1)
-
         if self.use_residual_anchor:
-            nn.init.normal_(self.head_out.weight, mean=0.0, std=0.05)
-            nn.init.zeros_(self.head_out.bias)
+            nn.init.normal_(self.head[-1].weight, mean=0.0, std=0.05)
+            nn.init.zeros_(self.head[-1].bias)
+
+        # Lightweight exogenous per-horizon holiday skip (< 0.1 ms, zero attention!):
+        # Applies additive + anchor-proportional holiday shift ONLY when target_is_kr_holiday == 1.
+        if self.use_holiday_bypass:
+            hol_in = 2 if self.use_residual_anchor else 1
+            self.holiday_skip = nn.Linear(hol_in, 1, bias=False)
+            nn.init.normal_(self.holiday_skip.weight, mean=0.0, std=0.01)
+        else:
+            self.holiday_skip = None
 
     def get_adaptive_matrix(self) -> torch.Tensor:
         """Compute learned (N, N) row-normalized adaptive adjacency Softmax(ReLU(E E^T))."""
         logits = F.relu(torch.matmul(self.node_embeddings.float(), self.node_embeddings.float().t()))
         return F.softmax(logits, dim=-1)
 
-    def forward(
-        self,
-        x: torch.Tensor,
-        return_attention: bool = False,
-    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         Args:
-            x                : (B, L, N, F)
-            return_attention : if True, also return per-horizon attention weights (B, H, L, N)
+            x : (B, L, N, F)
         Returns:
             y_hat : (B, H, N) normalized Boarding predictions
         """
@@ -292,35 +244,22 @@ class AGCRN(nn.Module):
             if layer_idx < self.num_layers - 1:
                 seq = self.layer_drop(seq)
 
-        seq = self.seq_norm(seq)
-        context, alpha = self.temporal_attn(seq)  # (B, H, N, C), (B, H, L, N)
-        h_last = seq[:, -1:, :, :].expand(-1, self.horizon, -1, -1)  # (B, H, N, C)
-        node_emb_exp = (
-            self.node_embeddings.to(dtype=context.dtype)
-            .view(1, 1, num_nodes, self.embed_dim)
-            .expand(bsz, self.horizon, -1, -1)
-        )
-
-        dec_parts = [context, h_last, node_emb_exp]
-        if self.ego_skip_proj is not None:
-            dec_parts.append(self.ego_skip_proj(x[:, : self.horizon, :, :]).to(dtype=context.dtype))
-        if self.horizon_emb is not None:
-            h_ids = torch.arange(self.horizon, device=x.device)
-            h_emb = self.horizon_emb(h_ids).view(1, self.horizon, 1, self.horizon_emb_dim)
-            dec_parts.append(h_emb.expand(bsz, -1, num_nodes, -1).to(dtype=context.dtype))
+        h_last = seq[:, -1, :, :]  # (B, N, hidden_dim)
+        delta = self.head(h_last).permute(0, 2, 1).contiguous()  # (B, H, N)
 
         anchor = None
         if self.use_residual_anchor:
-            anchor = x[:, : self.horizon, :, self.anchor_channel]  # (B, H, N)
-            dec_parts.append(anchor.unsqueeze(-1).to(dtype=context.dtype))
-        if self.use_holiday_bypass:
-            target_hol = x[:, : self.horizon, :, self.holiday_channel : self.holiday_channel + 1]
-            dec_parts.append(target_hol.to(dtype=context.dtype))
+            anchor = x[:, : self.horizon, :, self.anchor_channel].to(dtype=delta.dtype)
+            out = anchor + delta
+        else:
+            out = delta
 
-        fused = torch.cat(dec_parts, dim=-1)  # (B, H, N, head_in)
-        delta = self.head_out(self.head_drop(F.gelu(self.head_fc1(self.head_norm(fused))))).squeeze(-1)
+        if self.holiday_skip is not None:
+            hol = x[:, : self.horizon, :, self.holiday_channel].to(dtype=out.dtype)
+            if anchor is not None:
+                hol_feats = torch.stack([hol, hol * anchor], dim=-1)  # (B, H, N, 2)
+            else:
+                hol_feats = hol.unsqueeze(-1)  # (B, H, N, 1)
+            out = out + self.holiday_skip(hol_feats).squeeze(-1)
 
-        out = (anchor.to(dtype=delta.dtype) + delta) if anchor is not None else delta
-        if return_attention:
-            return out, alpha
         return out
