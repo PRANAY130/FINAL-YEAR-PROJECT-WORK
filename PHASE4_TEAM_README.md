@@ -103,14 +103,17 @@ Your clean model class in `src/models/<your_model>.py` MUST follow this exact si
 
 ### Recommended Starting Training Hyperparameters *(Tweak Freely on Val 2023!)*
 - **Loss**: `COVIDWeightedLoss(loss_type="mae")` **or** `COVIDWeightedLoss(loss_type="huber", huber_delta=0.1)` *(Do **NOT** use `huber_delta=1.0` — since `boarding_std = 1151.52`, `delta=1.0` acts like pure MSE up to `1,152` passengers!)*
-- **High-Impact STGNN Modeling Tips**:
-  1. **Residual 7-Day Anchor**: Channel #2 (`x[:, :horizon, :, 2]`) is now the exact 7-day-ago standardized boarding (`Val MAE = 97.94` before Epoch 1!). Predicting **`y_hat = x[:, :horizon, :, 2] + delta`** lets your model learn clean corrections instead of re-learning 266 station scales from scratch.
+- **High-Impact STGNN Modeling Tips *(Fast & Pure Model Identity)*:**
+  1. **Residual 7-Day Anchor (`+0.9%` overhead — ALWAYS use!)**: Channel #2 (`x[:, :horizon, :, 2]`) is now the exact 7-day-ago standardized boarding (`Val MAE = 97.94` before Epoch 1!). Predicting **`y_hat = x[:, :horizon, :, 2] + delta`** lets your model learn clean corrections instead of re-learning 266 station scales from scratch.
   2. **Avoid Over-Smoothing**: Because we use global Z-score scaling, always include an **ego/self residual skip** (`x_proj + gcn(x_proj, adj)` or `(1 - γ)*h_self + γ*(adj @ h)`) so mega-hubs like `222 Gangnam` aren't blurred toward smaller neighbors.
-  3. **Per-Horizon Decoding & Holiday Bypass**: Keep distinct per-hour decoding (e.g., `H` horizon queries) and bypass `target_is_kr_holiday` (`x[:, :horizon, :, -1:]`) directly to the output head so midnight holiday transitions stay sharp!
+  3. **Lightweight Holiday Bypass — NO Heavy Cross-Attention on Non-Attention Models!**:
+     - Do **NOT** bolt a 4D `(B, H, L, N)` Cross-Attention decoder (`323k`-token MLP) onto non-attention architectures (`Graph WaveNet`, `DCRNN`, `AGCRN`, `STGCN`, `SharedGRU`) — benchmarks proved it slows epochs by **`+41%` to `+213%`** and blurs model identity!
+     - Instead, keep each model's **fast native `(B, N, C) → (B, H, N)` output head** (`17k` tokens) and add a **tiny `< 1 ms` exogenous per-horizon skip** on `[target_is_kr_holiday, anchor_7d]` (`(B, H, N, 2) → (B, H, N)`) so midnight holiday transitions stay sharp with **< 0.5% speed overhead**.
+     - Reserve full Temporal/Spatial Attention strictly for **`A3T-GCN`** and **`ASTGCN`**, where attention IS the defining paper architecture!
 - **COVID Weight**: Keep default `covid_weight=(0.3, 0.6)` across all Tracks 1–5 for fair comparison!
 - **Optimizer / LR**: `AdamW(lr=1e-3, weight_decay=1e-4)` *(use `lr=5e-4` for Attention/ASTGCN)*
-- **Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=4)` watching **`Val (2023) MAE`**
-- **Stability & Speed**: `clip_grad_norm_(model.parameters(), 5.0)`, `max_epochs=60`, `early_stop_patience=10`, `batch_size=64` (`32` for `ASTGCN`), `seed=42`, and `torch.amp.autocast("cuda")` (`fp16`) on Colab T4 for ~1.8× faster epochs!
+- **LR Scheduler**: `ReduceLROnPlateau(mode="min", factor=0.5, patience=3)` watching **`Val (2023) MAE`**
+- **Stability & Speed**: `clip_grad_norm_(model.parameters(), 5.0)`, `max_epochs=60`, **`early_stop_patience=7` with `min_delta=0.05` pax** *(still save best weights on any strict improvement `val_mae < best_val_mae`, but only reset `epochs_no_improve = 0` when `val_mae < best_val_mae - 0.05` so `0.01`-pax noise doesn't burn extra GPU quota!)*, **`batch_size=128` on Colab T4 / Kaggle (`15 GB` VRAM)** for Conv/WaveNet/STGCN (`64` on 4 GB laptops or RNNs, `32` for `ASTGCN`), `seed=42`, and `torch.amp.autocast("cuda")` (`fp16`)!
 
 ---
 
@@ -180,7 +183,7 @@ save_scorecard(
 - **STGNN Track 1 (`STGCN`)**: Loop cleanly over `["bin", "type", "dist", "sim_train"]` with `load_graphs(mode=m, norm="symmetric", device=device)`. Use 2 ST-Conv blocks (Gated Temporal 1D Conv + Spatial GCN + Residual + LayerNorm/BatchNorm).
 - **STGNN Track 2 (`A3T-GCN` & `AGCRN`)**: `A3T-GCN` pairs `symmetric` (`dist`) GCN + GRU + temporal attention over the 19 hidden states; `AGCRN` uses `mode="none"` + trainable node embeddings `E (266, d)` for both learned `A_adp` and node-adaptive weights.
 - **STGNN Track 3 (`DCRNN`)**: Run on **Colab T4 / Kaggle** with `fp16` AMP! Uses `norm="bidirectional"` (`P_fwd, P_bwd`) diffusion inside Seq2Seq GRU with scheduled sampling (decay teacher forcing across epochs).
-- **STGNN Track 4 (`Graph WaveNet` — Split Into 2 Notebooks)**: Build `src/models/graph_wavenet.py` **once** in Part 1 (`notebooks/07a_GraphWaveNet_H1_H2.ipynb` for `hybrid_dist_sim` & `hybrid_dist_adp`), then reuse that exact `.py` class in Part 2 (`notebooks/07b_GraphWaveNet_H3_H5.ipynb` for `hybrid_triple` & `hybrid_multiphys` + 4-Hybrid comparison table). Always use `norm="bidirectional"`, and whenever `graphs["use_adaptive"]` is `True`, append learned `A_adp = Softmax(ReLU(E1 @ E2.T))` (`E1, E2` of shape `(266, 10)`) to the support list inside the parallel diffusion layer!
+- **STGNN Track 4 (`Graph WaveNet` — Split Into 2 Notebooks)**: Build `src/models/graph_wavenet.py` **once** in Part 1 (`notebooks/07a_GraphWaveNet_H1_H2.ipynb` for `hybrid_dist_sim` & `hybrid_dist_adp`), then reuse that exact `.py` class in Part 2 (`notebooks/07b_GraphWaveNet_H3_H5.ipynb` for `hybrid_triple` & `hybrid_multiphys` + 4-Hybrid comparison table). Always use `norm="bidirectional"`, and whenever `graphs["use_adaptive"]` is `True`, append learned `A_adp = Softmax(ReLU(E1 @ E2.T))` (`E1, E2` of shape `(266, 10)`) to the support list inside the parallel diffusion layer! **Bottleneck-free design rules for WaveNet**: use parallel dilated causal 1D convs (`[1, 2, 1, 2, 1, 2, 1, 2]`), native NCHW **`BatchNorm2d`** (zero `permute` copies!), contiguous `torch.matmul` diffusion, fast native `1×1` skip head (`17k` tokens — **NO heavy 4D Cross-Attention!**) + Residual 7-Day Anchor + tiny `< 1 ms` holiday linear skip + `batch_size=128` on T4/P100 + GPU `_FastSplitLoader`!
 - **STGNN Track 5 (`ASTGCN / Hybrid 4`)**: Run on **Colab T4 (`15 GB` VRAM)** with `mode="hybrid_dynamic"`, `batch_size=32`, `lr=5e-4`, and `fp16` AMP so `(B, 19, 266, 266)` dynamic spatial attention maps stay comfortably inside VRAM.
 
 ---
@@ -200,9 +203,14 @@ If your model is running slowly per epoch on Colab T4 or Kaggle, apply these **0
    - **Backward-compatibility rule**: If you already have saved `.pt` checkpoints, keep layer names and parameter shapes unchanged when optimizing `forward()` so `load_best_checkpoint(...)` still loads old weights cleanly.
 3. **GPU-Resident Batch Slicing + GPU-Side Val MAE** *(see `notebooks/03_STGCN.ipynb` Cell 3 for copyable `_GPUDatasetCache`, `_FastSplitLoader`, and `evaluate_fast_val`)*:
    - The shared Phase 3 arrays (`flows_norm`, `time_feats`, `loss_weights`, `slot_indices`) total only **`~215 MiB`** (~1.4% of a 15 GB T4 GPU). Gathering `(B, 19, 266, 11)` batches directly on GPU eliminates `90,024` Python `__getitem__` calls and CPU→GPU copies per epoch with exact `atol=1e-6` parity.
+   - **Important (`stgnn_dataset.py` parity)**: Inside `_FastSplitLoader._gather`, slice weekly lag using **`w_idx = t_col - WEEKLY_LAG_STEPS + self.hol_offsets.unsqueeze(0)`** (`[t-133..t-115]`, exact 7 days before target!) — NOT `s_idx - WEEKLY_LAG_STEPS`!
    - Compute `Val MAE` & `Peak Rush MAE` on GPU tensors during the training loop (`evaluate_fast_val`), and reserve full NumPy `evaluate_predictions(...)` for the final champion `Val` & `Test` scorecard cell.
    - Or at minimum, pass `num_workers=2` (on Linux Colab/Kaggle) into `create_dataloaders(..., num_workers=2)`.
-4. **Kaggle & Colab File-Saving Safety**:
+4. **Preventing Architecture Bottlenecks in New Models (`Graph WaveNet`, `DCRNN`, `ASTGCN`)**:
+   - **Avoid 19× Token Explosion in the Output Head**: Keep the final projection on `(B, N, C)` (`17k` tokens) rather than expanding to `(B, H, N, D)` (`323k` tokens) with 4D FP32 `einsum` Cross-Attention — only `A3T-GCN` and `ASTGCN` should carry temporal attention.
+   - **Prefer Native NCHW `BatchNorm2d` Over Permuted `LayerNorm`** inside 2D Conv STGNNs (`Graph WaveNet`): avoids 4× full tensor memory copies per block.
+   - **Use `BATCH_SIZE = 128` on Colab T4 / Kaggle (`15–16 GB` VRAM)**: Halves steps/epoch (`1,299 → 650`), cutting epoch time by **~30–40%** with zero accuracy loss *(keep `32`–`64` for `ASTGCN` due to `(B, 19, 266, 266)` dynamic attention maps)*.
+5. **Kaggle & Colab File-Saving Safety**:
    - **Kaggle**: Under **Settings → Persistence**, select **`Files only`**. Because Kaggle's Output sidebar often hides deep repo subfolders (`checkpoints/`), copy your finished files to `/kaggle/working/` (e.g., `!cp checkpoints/best_models/<key>_best.pt /kaggle/working/`) and click **`↻` Refresh** (or use a base64 `HTML` download link) right after each model finishes.
    - **Colab**: Use a `My Drive/FYP_SeoulMetro/` folder **owned by the active Google account** (not a shared folder from another account) to prevent Drive FUSE from creating `last_resume (1).pt` collision copies during epoch overwrites.
 
